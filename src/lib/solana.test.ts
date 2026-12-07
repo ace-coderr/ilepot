@@ -141,11 +141,12 @@ describe('RPC URLs', () => {
   it('uses public endpoints and refuses keyed overrides', () => {
     expect(rpcUrlFor('devnet')).toBe(CLUSTERS.devnet.publicRpc);
     expect(rpcUrlFor('mainnet', 'https://rpc.example.org')).toBe('https://rpc.example.org');
+    // Fake, made-up keys: test fixtures for the keyed-URL guard.
     for (const keyed of [
-      'https://mainnet.helius-rpc.com/?api-key=abc',
-      'https://solana-mainnet.g.alchemy.com/v2/abcdefghijklmnopqrstuvwxyz012345',
-      'https://x.solana-mainnet.quiknode.pro/0123456789abcdef0123456789abcdef/',
-      'https://user:pass@rpc.example.org',
+      'https://mainnet.helius-rpc.com/?api-key=abc', // scan:secrets-ignore (fixture)
+      'https://solana-mainnet.g.alchemy.com/v2/abcdefghijklmnopqrstuvwxyz012345', // scan:secrets-ignore (fixture)
+      'https://x.solana-mainnet.quiknode.pro/0123456789abcdef0123456789abcdef/', // scan:secrets-ignore (fixture)
+      'https://user:pass@rpc.example.org', // scan:secrets-ignore (fixture)
     ]) {
       expect(looksKeyed(keyed)).toBe(true);
       expect(rpcUrlFor('mainnet', keyed)).toBe(CLUSTERS.mainnet.publicRpc);

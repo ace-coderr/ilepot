@@ -57,6 +57,11 @@ jobs:
           fi
 
       - name: Build
+        # Optional PUBLIC RPC overrides from repository variables (not secrets: they
+        # ship in the bundle). Keyed URLs are ignored by the app and fail the scan below.
+        env:
+          VITE_SOLANA_RPC_DEVNET: ${{ vars.VITE_SOLANA_RPC_DEVNET }}
+          VITE_SOLANA_RPC_MAINNET: ${{ vars.VITE_SOLANA_RPC_MAINNET }}
         run: npm run build
 
       - name: Secret scan of the built site (pattern + literal key)

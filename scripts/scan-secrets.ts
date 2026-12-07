@@ -26,7 +26,12 @@ const BASE58_SECRET = /(?<![\w/])[1-9A-HJ-NP-Za-km-z]{86,88}(?!\w)/;
 /** RPC-looking URLs, checked with the same keyed-URL test the app uses. */
 const RPC_URL = /https?:\/\/[^\s"'`)<>]*(?:rpc|helius|alchemy|quiknode|quicknode|ankr|syndica|triton|chainstack)[^\s"'`)<>]*/gi;
 
+/**
+ * Lines marked "scan:secrets-ignore" are test fixtures for the keyed-URL guard.
+ * The marker skips only the Solana/RPC checks; the CoinGecko key check still runs.
+ */
 function solanaFinding(line: string): string | null {
+  if (line.includes('scan:secrets-ignore')) return null;
   if (KEYPAIR_JSON.test(line)) return 'possible Solana keypair (64-byte array)';
   if (BASE58_SECRET.test(line)) return 'possible Solana secret key (base58)';
   for (const m of line.matchAll(RPC_URL)) if (looksKeyed(m[0])) return 'keyed RPC URL';

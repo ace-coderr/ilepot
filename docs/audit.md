@@ -166,3 +166,140 @@ CoinGecko’s historical-data pages) and sums units × end price. Tolerance 0.5%
 
 **All 5 spot-checks pass.**
 <!-- spotcheck:end -->
+
+## 9. Solana layer audit
+
+Audit of the wallet, pot and verification layer, 7 December 2026, on a production build (`vite preview`) and the
+public devnet and mainnet RPCs. Funding runs on devnet only; mainnet funding is behind `FEATURES.mainnetFunding`,
+which is off.
+
+### 9.1 Trying to fool the verifier
+
+The verifier (`src/lib/verify.ts`) is pure and runs the same code in the app, the tests and the devnet e2e. Every
+attempt below is a unit test in `src/lib/solana.test.ts`, run against hand-built transactions:
+
+| Attempt | Result |
+|---|---|
+| Wrong amount (1 base unit short) | Not counted: "Underpaid", exact shortfall recorded (`1 token units`), never rounded |
+| Wrong recipient | Not counted: "Wrong recipient" |
+| Wrong mint (a lookalike token), or SOL instead of the token, or the token instead of SOL | Not counted: "Wrong asset" |
+| Reused signature (same transaction submitted twice or three times) | Counted once; the rest listed as "Duplicate signature" |
+| Same instalment paid twice | The earliest (by slot) counts; the later one is "already funded" |
+| Reused reference with another plan's memo | Not counted: "Memo belongs to a different plan" |
+| Transaction from another cluster (mainnet genesis hash) | Not counted: "Wrong cluster" (cluster is proven by genesis hash, never assumed) |
+| Failed transaction | Not counted: "failed on-chain", with the error |
+| Missing reference, missing memo, foreign memo, two IléPot memos, instalment number out of range, no transfer | Each not counted, each with its own reason |
+| Payer = pot address (self-transfer) | Counted, and marked "self-transfer" on the Pot page: the amount was held, but not set apart |
+
+The devnet e2e (`npm run devnet:e2e`) sends the same cases as real transactions (correct, underpaid, wrong
+recipient, wrong mint, failed) plus an SPL-token pot, a cross-cluster re-check and a replay check. **It has not
+produced a proof yet**: the public devnet RPC faucet answers `410 Gone: The RPC faucet is closed on this cluster`,
+so the throwaway payer cannot fund itself. No proof was faked; see the README for the one manual step.
+
+### 9.2 Lookalike tokens
+
+Balances are read from both the Token and Token-2022 programs and summed **by mint address only**
+(`pickVerified` in `src/solana/rpc.ts`, unit-tested with a same-symbol lookalike holding 999 units: it is ignored
+and only counted as "1 other token not counted"). Mainnet mints come from the verified snapshot; devnet USDC is
+Circle's devnet mint ([devnet-mints.md](devnet-mints.md)). Nothing is matched by symbol or name.
+
+### 9.3 Wallet: disconnect and account switch mid-flow
+
+Tested in the browser with an in-page Wallet Standard test wallet that holds no key (it cannot sign):
+
+| Check | Result |
+|---|---|
+| No wallet installed | The dialog says so, with install guidance and the Solana Pay alternative |
+| Connect | Truncated address in the pill, cluster label, real devnet balances (0 SOL, 0 USDC) |
+| Insufficient balance | "Insufficient balance: the wallet has 0 USDC, the instalment needs 9.083116 USDC", with the faucet named |
+| Account switch while idle | Pill and balances follow the new account; the pot address does not change |
+| Wallet disconnects itself | Session cleared, "The wallet disconnected." |
+| **Account switch during a funding check** | **Bug found:** the old account's balance result overwrote the "account changed" state. **Fixed:** the flow now stops after every await once the account differs; re-tested: "The wallet account changed or disconnected before signing. Nothing was sent; start again." `signAndSend` also refuses if the account differs from the one the transaction was built for |
+| Network pill on mainnet | Pot funding paused with a "switch to devnet" button; mainnet balances show the RPC state honestly (9.5) |
+
+### 9.4 Keys and RPC URLs
+
+* No private key exists in the repository or the bundle. The e2e keeps its throwaway keypairs in memory only; the
+  browser never generates a signing key (the pot reference is 32 random bytes from `crypto.getRandomValues`, used
+  only as a public key).
+* `npm run scan:secrets` now also fails on Solana keypair JSON (64-byte arrays), bare base58 secret keys and keyed
+  RPC URLs. Canary test: all three canaries were caught; repo and `dist/` are clean. The four fake keyed URLs in
+  the unit tests carry an explicit `scan:secrets-ignore (fixture)` marker.
+* `.gitleaks.toml` gained a Solana keypair rule; CI runs gitleaks over the full git history and the built bundle.
+* RPC overrides (`VITE_SOLANA_RPC_*`, repository variables in the deploy job) are accepted only if they are https
+  and do not look keyed (`looksKeyed`, unit-tested on API-key query strings, long secret path segments and
+  `user:pass@`); otherwise the public endpoint is used.
+
+### 9.5 RPC and Jupiter from a browser origin
+
+| Endpoint | From the browser | What the page does |
+|---|---|---|
+| `api.devnet.solana.com` | Works (genesis hash checked) | Funding and verification |
+| `api.mainnet-beta.solana.com` | **HTTP 403 "Access forbidden"** for browser requests | Shows "The public mainnet RPC is unreachable from this page (HTTP 403: it refuses requests from web pages). Retry in a moment." No balances are shown, none are invented |
+| `lite-api.jup.ag/swap/v1/quote` | Works (CORS allowed); live quotes returned for 6 of 7 mints (JPGC has no route) | "Live quote" column next to the pool-reserve estimate, labelled with its source; if blocked, the page says so and keeps the estimate |
+
+A keyless public mainnet RPC that does accept browser requests exists (PublicNode's
+`solana-rpc.publicnode.com` returned the mainnet genesis hash from the same page), but it is not the default:
+it can be set as the `VITE_SOLANA_RPC_MAINNET` repository variable.
+
+### 9.6 No address in the repo, logs or title
+
+Every Solana-address-shaped string in `src/`, `scripts/`, `docs/` and the README is a program id, a mint, a pool
+address or a genesis hash. The app has no `console.*` calls and never changes `document.title`; addresses appear
+only truncated in the UI (the full pot address is part of the Solana Pay request, by design). The wallet session
+is memory-only; only the cluster choice and pots (plan, commitment, public reference key, public pot address) are
+stored in the browser.
+
+### 9.7 Bundle size
+
+First visit to the landing page (entry chunk plus every statically imported chunk, gzip level 9):
+
+| | Before (11d5254) | After |
+|---|---|---|
+| JS + CSS, raw | 547.69 kB | 549.44 kB |
+| JS + CSS, gzip | **176.21 kB** | **176.19 kB** |
+
+The network pill and wallet button are a separate lazy chunk set (NetworkControls 1.33 kB, store 0.87 kB,
+helpers 2.11 kB gzip) loaded after first paint; the landing HTML shows a same-size placeholder. The Solana
+libraries (web3.js, Wallet Standard, `buffer`) are one lazy chunk, **86.97 kB gzip**, loaded only when a wallet,
+balance, funding or verification is needed. QR code: 7.60 kB gzip, loaded when the Solana Pay panel opens.
+
+### 9.8 Dependencies
+
+| Package | Version | Why | Notes |
+|---|---|---|---|
+| `@solana/web3.js` | ~1.99.0 (pinned to 1.x as asked; latest is 3.2.1) | Connection, transactions | MIT, 15 deps. Brings the 4 moderate advisories below |
+| `@wallet-standard/app`, `base`, `features` | 1.1.1 | Wallet discovery and connect | Apache-2.0, 0–1 deps, current |
+| `@solana/wallet-standard-features` | 1.5.0 | Solana sign features | Apache-2.0, current |
+| `qrcode-generator` | 2.0.4 | Solana Pay QR | MIT, no deps, current; drawn as one SVG path (no `innerHTML`) |
+| `buffer` | 6.0.3 | Buffer for web3.js 1.x in the browser | MIT, stable since 2020, loaded only in the Solana chunk |
+
+Not used: `@solana/spl-token` (its dependency chain pulls `bigint-buffer`, a high-severity advisory with no fix;
+the four SPL instructions needed are encoded by hand and byte-tested) and `@solana/pay` (needs `@solana/kit` and
+about 11 peer packages; the transfer-request URL is built and tested in `solanaPayUrl`). No `--force` or
+`--legacy-peer-deps` was used.
+
+`npm audit`: **4 moderate**, all through `@solana/web3.js@1.99.0 → jayson@4.3.0` (`stream-json` ≤3.5.0, three
+advisories; `uuid` <11.1.1). The only fix is web3.js 3.x (breaking). Exposure: the browser bundle contains
+jayson's browser client only; `stream-json` is not in the bundle (checked), and jayson calls `uuid.v4()` only,
+while the `uuid` advisory concerns v3/v5/v6 with a caller-supplied buffer. Accepted, and to be revisited with a
+move to web3.js 3.x.
+
+`npm ci` reports three install scripts not run (`bufferutil`, `utf-8-validate`: optional native WebSocket
+accelerators with JS fallbacks; `esbuild`: pre-existing). Nothing depends on them running.
+
+### 9.9 Clean clone
+
+`git clone` of the commit, `npm ci`, `npm run typecheck`, `npm test` (107 passed), `npm run build` and
+`npm run scan:secrets -- dist`: all pass.
+
+### 9.10 Holes found and fixed
+
+| Hole | Fix |
+|---|---|
+| Account switch during a funding check was overwritten by the old account's result | Stale-flow guard after every await (9.3) |
+| Paying your own wallet as the pot counted like a real contribution | Verifier marks `selfTransfer`; the Pot page and the address warning say the funds are not set apart |
+| A Solana Pay link carries no network, so a wallet on mainnet could try to pay a devnet request with real funds | The QR is shown only after "My wallet app is set to devnet" is switched on, with the reason; a mainnet payment would also be rejected as "Wrong cluster" |
+| The first build put pot storage and the pill in the main chunk (+0.76 kB gzip on the landing page) | Moved into lazy chunks; landing unchanged (9.7) |
+| Raw JSON-RPC error bodies were shown on screen | Readable causes (`rpcFailure`, unit-tested): 403, 429, network |
+| The e2e kept retrying a faucet that is closed, not rate-limited | HTTP 410 is detected; the script stops at once and prints the manual step |
