@@ -109,11 +109,13 @@ CoinGecko data, and in every snapshot file (`attribution` field).
   GeckoTerminal's `coingecko_coin_id`. USDC and wrapped SOL mints come from the same platform data.
 * **Exit depth.** The engine estimates the price impact of selling a pot of a given USD size into USDC on Solana.
   It uses only the **quote-side (USDC) reserves** of each pool. Headline `reserve_in_usd` counts both sides and can
-  be wildly one-sided: during development we saw a Solana pool whose headline was about $5.9 billion but which held
-  about $7,000 of USDC. The estimate is labelled as a constant-product approximation. It is never presented as a
+  be badly misleading. In the 7 Dec 2026 verification, XAUt0's pools showed about $1.54 million of headline
+  reserves but only about $6,500 of USDC to sell into, and a fake "MONERO / USDC" pool showed about $5.9 billion
+  headline against about $7,000 of USDC. The estimate is labelled as a constant-product approximation. It is never presented as a
   quote, and pools with concentrated liquidity are flagged.
-* **Jupiter.** Whether a keyless Jupiter quote endpoint is reachable is recorded in
-  [docs/verification.md](docs/verification.md). Jupiter quotes are not wired into the engine yet.
+* **Jupiter.** A keyless Jupiter quote endpoint (`lite-api.jup.ag/swap/v1/quote`) is reachable from Node, as
+  recorded in [docs/verification.md](docs/verification.md). Jupiter quotes are not wired into the engine yet, so
+  sell depth is the pool-reserve estimate, labelled as such.
 
 **Not built yet:** wallet connection, funding a pot, swaps, and on-chain tracking of a funded pot. Nothing in this
 repository signs or sends a Solana transaction.
@@ -144,9 +146,17 @@ All in `src/engine`, pure TypeScript, no I/O:
   parallel market. Backtests flag those windows rather than mixing them silently with the rest.
 * **Overlapping windows.** A backtest over a few years has only a few independent outcomes, however many start
   dates it tests. IléPot reports both numbers.
-* **History length.** Each asset's history starts when CoinGecko's NGN data starts (see
-  [docs/verification.md](docs/verification.md)). Tokenized gold and USDC have short histories compared with the
-  naira's past.
+* **History length.** CoinGecko's NGN daily history starts on **2018-10-04 for USDC, 2019-09-15 for PAXG,
+  2020-01-25 for XAUT and 2020-04-10 for SOL** (see [docs/verification.md](docs/verification.md)). That is six to
+  eight years: only a handful of independent outcomes for multi-year plans.
+* **One call, not chunks.** For `vs_currency=ngn`, one `market_chart/range` call returns the full daily range,
+  while 365-day chunks silently drop everything before 2020-10-15. The snapshot uses one call per asset.
+* **Pre-October-2020 NGN data has one source.** CoinGecko's per-date `/coins/{id}/history` endpoint has no NGN
+  price before 2020-10-15. NGN values before then come only from `market_chart/range`, so they could not be
+  cross-checked independently. They are plausible (USDC at about ₦360, the official rate of the time), and they
+  all fall in the flagged pre-float regime.
+* **USDC exits only.** Sell depth counts pools whose counter token is the CoinGecko-verified USDC mint. USDT and
+  other pairs are listed in the snapshot but not counted.
 * **No costs modelled.** The backtest ignores fees, spreads, slippage, taxes, and interest on naira savings.
 * **Exit depth is an estimate.** It uses snapshot pool reserves and a constant-product model. It is not a live
   quote, and concentrated-liquidity pools can behave differently.
