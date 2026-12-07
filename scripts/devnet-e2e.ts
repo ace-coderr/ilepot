@@ -90,8 +90,17 @@ async function airdrop(conn: Connection, to: PublicKey): Promise<boolean> {
 
 async function waitForFunds(conn: Connection, who: PublicKey, seconds: number): Promise<boolean> {
   const until = Date.now() + seconds * 1000;
+  let errors = 0;
   while (Date.now() < until) {
-    if ((await conn.getBalance(who, 'confirmed')) >= 0.2 * LAMPORTS_PER_SOL) return true;
+    try {
+      if ((await conn.getBalance(who, 'confirmed')) >= 0.2 * LAMPORTS_PER_SOL) return true;
+      errors = 0;
+    } catch (e) {
+      // A dropped connection must not end the wait: the payer's key exists only in this process.
+      errors++;
+      console.log(`balance check failed (${(e as Error).message.slice(0, 80)}); still waiting…`);
+      if (errors >= 60) throw new Error('devnet RPC unreachable for about 5 minutes while waiting for funds');
+    }
     await sleep(5000);
   }
   return false;
