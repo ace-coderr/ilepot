@@ -58,7 +58,10 @@ jobs:
       - name: Secret scan before committing (pattern + literal key)
         env:
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
-        run: npm run scan:secrets -- docs data
+        run: |
+          dirs="docs"
+          if [ -d data ]; then dirs="$dirs data"; fi
+          npm run scan:secrets -- $dirs
 
       - name: Commit docs
         run: |
