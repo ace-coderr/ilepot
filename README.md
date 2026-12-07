@@ -197,13 +197,17 @@ Everything below runs in the browser against public RPCs. There is no backend an
 `npm run devnet:e2e` sends real devnet transactions through the same builder and verifier: a correct
 instalment, an underpayment, a wrong recipient, a wrong mint, a failed transaction, an SPL-token instalment, a
 cross-cluster check and a replay check, and writes the signatures and explorer links to
-`docs/devnet-proof.md` (written only by a successful run).
+[`docs/devnet-proof.md`](docs/devnet-proof.md) (written only by a successful run).
 
-**Status: not run to completion yet.** The public devnet RPC faucet answers `410 Gone: The RPC faucet is closed
-on this cluster`, so the script cannot fund its throwaway payer, and the remaining faucets need a person. To
-produce the proof, run `E2E_WAIT_SECONDS=1800 npm run devnet:e2e` and, while it waits, send at least 0.2 devnet
-SOL to the throwaway address it prints (from https://faucet.solana.com or any devnet wallet). Nothing in this
-repository is a placeholder proof.
+**Status: passed on 7 Dec 2026.** Seven real devnet transactions, every one with an explorer link: the correct
+instalment was accepted as instalment 1. The underpayment (exactly 1,000 lamports short), the wrong recipient, the
+wrong mint and the failed transaction were each rejected with that reason. The SPL-token instalment was accepted.
+The same transactions were rejected as "Wrong cluster" against a mainnet pot and counted once when replayed.
+
+The public devnet RPC faucet answers `410 Gone: The RPC faucet is closed on this cluster`, so the script cannot
+fund its own throwaway payer. To run it again, use `E2E_WAIT_SECONDS=1800 npm run devnet:e2e` and, while it
+waits, send at least 0.2 devnet SOL to the throwaway address it prints (from https://faucet.solana.com or any
+devnet wallet).
 
 ## The engine
 

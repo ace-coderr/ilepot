@@ -192,9 +192,10 @@ attempt below is a unit test in `src/lib/solana.test.ts`, run against hand-built
 | Payer = pot address (self-transfer) | Counted, and marked "self-transfer" on the Pot page: the amount was held, but not set apart |
 
 The devnet e2e (`npm run devnet:e2e`) sends the same cases as real transactions (correct, underpaid, wrong
-recipient, wrong mint, failed) plus an SPL-token pot, a cross-cluster re-check and a replay check. **It has not
-produced a proof yet**: the public devnet RPC faucet answers `410 Gone: The RPC faucet is closed on this cluster`,
-so the throwaway payer cannot fund itself. No proof was faked; see the README for the one manual step.
+recipient, wrong mint, failed) plus an SPL-token pot, a cross-cluster re-check and a replay check. **It passed on
+7 Dec 2026**; the seven signatures and the verifier's decision on each are in [devnet-proof.md](devnet-proof.md).
+The public devnet RPC faucet is closed (`410 Gone`), so the throwaway payer was funded by hand from
+faucet.solana.com.
 
 ### 9.2 Lookalike tokens
 
@@ -303,3 +304,4 @@ accelerators with JS fallbacks; `esbuild`: pre-existing). Nothing depends on the
 | The first build put pot storage and the pill in the main chunk (+0.76 kB gzip on the landing page) | Moved into lazy chunks; landing unchanged (9.7) |
 | Raw JSON-RPC error bodies were shown on screen | Readable causes (`rpcFailure`, unit-tested): 403, 429, network |
 | The e2e kept retrying a faucet that is closed, not rate-limited | HTTP 410 is detected; the script stops at once and prints the manual step |
+| Reading a pot back in one batch (`getParsedTransactions`) was refused by the public devnet RPC ("Too many requests"); two funded e2e runs crashed after sending all their transactions | The verifier fetches transactions one at a time with backoff on 429 only (`withRateLimitRetry`, unit-tested), returns what it read so nothing is fetched twice, and lists any signature the RPC cannot return yet as "not returned yet" instead of failing; the e2e prints each signature as it lands |
