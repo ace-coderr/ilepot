@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# secrets: never commit
+.env
+.env.*
+!.env.example
+
+# build output
+dist/
+*.tsbuildinfo
+coverage/
+
+# live snapshot files are regenerated on every scheduled run and deployed,
+# not committed (only NGN history files are versioned, and only when they change)
+data/live/
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

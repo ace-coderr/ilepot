@@ -1,0 +1,10 @@
+title = "IléPot gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "coingecko-api-key"
+description = "CoinGecko API key (CG- followed by a long token)"
+regex = '''CG-[A-Za-z0-9]{16,}'''
+keywords = ["cg-"]

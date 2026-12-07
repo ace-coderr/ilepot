@@ -1,0 +1,83 @@
+# Snapshot → build → deploy, in ONE workflow.
+# Pushes made with GITHUB_TOKEN do not trigger other workflows, so this
+# workflow refreshes the data, commits changed history, builds and deploys
+# to GitHub Pages itself.
+name: Snapshot and deploy
+
+on:
+  schedule:
+    - cron: '17 * * * *' # hourly, off the top of the hour
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # commit changed NGN history files only
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Snapshot CoinGecko data
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+        run: npm run snapshot
+
+      - name: Commit history files if they changed
+        run: |
+          git add data/history
+          if git diff --cached --quiet; then
+            echo "History unchanged; nothing to commit."
+          else
+            git config user.name "ace-coderr"
+            git config user.email "207328107+ace-coderr@users.noreply.github.com"
+            git commit -m "data: update NGN history snapshot"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Build
+        run: npm run build
+
+      - name: Secret scan of the built site (pattern + literal key)
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+        run: npm run scan:secrets -- dist
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

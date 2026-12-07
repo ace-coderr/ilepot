@@ -1,0 +1,75 @@
+# Manually triggered: runs the CoinGecko verification and the backtest
+# spot-check audit with the COINGECKO_API_KEY Actions secret, then commits
+# docs/verification.md and docs/audit.md. The key is only ever passed as an
+# environment variable to the scripts, which never print it.
+name: Verify CoinGecko and audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: What to run
+        type: choice
+        options: [both, verify, audit]
+        default: both
+
+permissions: {}
+
+concurrency:
+  group: verify
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # commit the two docs (and changed history, which the audit reads)
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: verify:cg
+        if: inputs.run != 'audit'
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+        run: npm run verify:cg
+
+      - name: Snapshot (history for the spot-check)
+        if: inputs.run != 'verify'
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+        run: npm run snapshot
+
+      - name: audit:spotcheck
+        if: inputs.run != 'verify'
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+        run: npm run audit:spotcheck
+
+      - name: Secret scan before committing (pattern + literal key)
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+        run: npm run scan:secrets -- docs data
+
+      - name: Commit docs
+        run: |
+          git add docs
+          if [ -d data/history ]; then git add data/history; fi
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git config user.name "ace-coderr"
+            git config user.email "207328107+ace-coderr@users.noreply.github.com"
+            git commit -m "docs: update CoinGecko verification and audit spot-checks"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
