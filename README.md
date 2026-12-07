@@ -3,9 +3,11 @@
 **A naira bill planner on Solana.** Enter a naira bill (rent, school fees) and its due date. IléPot backtests, on
 real CoinGecko price history priced in NGN, whether saving monthly into **naira cash, USDC, tokenized gold or SOL**
 would have covered that bill. It then solves the monthly amount you need, checks how much you could actually sell
-on Solana, and (later) tracks a funded pot on-chain.
+on Solana, and keeps your saved plans on their schedule. Funding a pot on-chain comes later.
 
-Live: **https://ace-coderr.github.io/ilepot/** (currently a temporary *Data status* page; see [Status](#status)).
+Live: **https://ace-coderr.github.io/ilepot/**
+
+Screenshots later.
 
 Entry for **Long Tail (Superteam Earn × CoinGecko API)**, Trading & Financial Markets track.
 
@@ -18,8 +20,8 @@ Entry for **Long Tail (Superteam Earn × CoinGecko API)**, Trading & Financial M
 | Planner engine (`src/engine`): coverage backtest, cash baseline, plan solver, exit depth, cash-out rate | Built, unit-tested |
 | Data layer (`src/data`, `scripts/`): CoinGecko snapshots validated with zod | Built |
 | Hourly snapshot → build → GitHub Pages deploy | Built |
-| Product UI | **Not built yet.** The site shows a plain, temporary *Data status* page with the real snapshot data. |
-| On-chain pot tracking on Solana | **Not built yet.** |
+| Planner interface (`src/app`, `src/pages`, `src/components`, `src/visuals`, `src/lib`) | Built, tested, audited ([docs/audit.md](docs/audit.md) §7) |
+| Wallet connection, funding a pot, on-chain tracking on Solana | **Not built yet.** The wallet button is behind a feature flag that is off. |
 
 ## Setup
 
@@ -27,10 +29,21 @@ Requires Node 20.12+ (CI uses Node 24).
 
 ```bash
 npm ci
-cp .env.example .env          # then put your CoinGecko Pro key in .env (gitignored)
-npm test                      # engine + client tests
-npm run snapshot              # fetch and validate data/*.json (needs the key)
+npm test                      # engine, data, font and interface tests
+npm run fetch:live            # download the public live snapshot into data/live (no key needed)
 npm run dev                   # http://localhost:5173/ilepot/
+npm run build && npm run preview   # production build at http://localhost:4173/ilepot/
+```
+
+`data/history` is committed, so the backtests work straight from a clone. `data/live` (prices, verified mints,
+pools) is not committed: `npm run fetch:live` copies the public JSON the deployed site already serves, validated
+against the same schemas. Without it the pages that need live data say so.
+
+To regenerate the data yourself you need a CoinGecko Pro key:
+
+```bash
+cp .env.example .env          # then put your CoinGecko Pro key in .env (gitignored)
+npm run snapshot              # fetch and validate data/*.json
 ```
 
 `.env.example`:
@@ -47,6 +60,7 @@ and it never ships to the browser: the site is static and reads only pre-built J
 |---|---|
 | `npm run verify:cg` | Checks every CoinGecko capability the app relies on and writes [docs/verification.md](docs/verification.md) |
 | `npm run snapshot` | Fetches NGN history, prices, verified mints and pool depth; validates everything; writes `data/` all-or-nothing |
+| `npm run fetch:live` | Downloads the deployed site's public `data/live/*.json` for local development; validates it; no key |
 | `npm run audit:spotcheck` | Recomputes 5 backtest windows from CoinGecko's separate `/coins/{id}/history` endpoint and writes them into [docs/audit.md](docs/audit.md) |
 | `npm run scan:secrets -- dist` | Fails if any tracked file or the built bundle contains a CoinGecko-key-like token |
 | `npm run typecheck`, `npm test`, `npm run build` | The usual |
@@ -56,7 +70,12 @@ and it never ships to the browser: the site is static and reads only pre-built J
 ```
 src/engine/   pure planner functions, no I/O (unit-tested with hand-computed fixtures)
 src/data/     zod schemas for the snapshot files + browser loaders
-src/web/      the temporary Data status page (replaceable wholesale)
+src/app/      shell, routing, snapshot and bill state, motion preferences, feature flags
+src/pages/    Landing, Bill, History Lab, Plan, Pot, Exit, Method
+src/components/ charts, gauge, form fields, icons and the wordmark (all inline SVG)
+src/visuals/  the landing dashboard and exit-liquidity hub (lazy-loaded)
+src/lib/      pure UI logic: formatting, bill validation and storage, scenarios, derived stats (tested)
+src/styles/   design tokens, styles, self-hosted fonts
 scripts/      Node/TypeScript: CoinGecko client, verify, snapshot, audit, secret scan
 data/history/ committed NGN daily history (changes only when CoinGecko's data does)
 data/live/    prices, mints, pools: regenerated every run and deployed, not committed
@@ -75,6 +94,25 @@ docs/         verification and audit reports
 
 Workflow permissions are least-privilege: `contents: read` for CI; `contents: write` only for the jobs that commit
 data or docs; `pages: write` and `id-token: write` only for the deploy job.
+
+## The interface
+
+A static, dark, monochrome single-page app. Everything runs in the browser on the snapshot files; there is no
+backend and no account.
+
+| Page | What it does |
+|---|---|
+| Landing | A live example-bill dashboard (the real engine on the real snapshot: change amount, months, asset), stats computed from the data, the exit-liquidity hub, and a methods and risks FAQ |
+| Bill | Amount, due date and yearly increase, with validation; saved in this browser only |
+| History Lab | The backtest: cover rate gauge, worst shortfall, p10, median, independent years, the float regime split, outcome bars and the NGN price line. Starts Nov 2020 by default; a switch adds single-source data with a warning |
+| Plan | The 90% cover solver for naira cash, USDC, tokenized gold and SOL. Gold is chosen by USDC-side depth, and issuer-managed depth (DGLD) is flagged. Plans can be saved |
+| Pot | Saved plans with their schedule and status, re-checked against today's snapshot. No balances: funding arrives with wallet support |
+| Exit | Estimated slippage per verified mint for a sell size in ₦ or $, CLMM flags, and your own cash-out rate |
+| Method | The method, data sources and status, the verification report, and known limits |
+
+Covered vs shortfall is shown as solid vs hatched, with legends and text labels, so every chart reads in
+greyscale. Animations use Motion and switch off with the OS reduced-motion setting or the footer switch. Fonts are
+self-hosted (Inter Tight, IBM Plex Mono); a test checks both include the ₦ and é glyphs.
 
 ## How the CoinGecko API is used
 
@@ -148,7 +186,8 @@ All in `src/engine`, pure TypeScript, no I/O:
   dates it tests. IléPot reports both numbers.
 * **History length.** CoinGecko's NGN daily history starts on **2018-10-04 for USDC, 2019-09-15 for PAXG,
   2020-01-25 for XAUT and 2020-04-10 for SOL** (see [docs/verification.md](docs/verification.md)). That is six to
-  eight years: only a handful of independent outcomes for multi-year plans.
+  eight years: only a handful of independent outcomes for multi-year plans. The app computes this span from the
+  loaded files rather than quoting it.
 * **One call, not chunks.** For `vs_currency=ngn`, one `market_chart/range` call returns the full daily range,
   while 365-day chunks silently drop everything before 2020-10-15. The snapshot uses one call per asset.
 * **Pre-October-2020 NGN data has one source.** CoinGecko's per-date `/coins/{id}/history` endpoint has no NGN
@@ -160,8 +199,8 @@ All in `src/engine`, pure TypeScript, no I/O:
 * **No costs modelled.** The backtest ignores fees, spreads, slippage, taxes, and interest on naira savings.
 * **Exit depth is an estimate.** It uses snapshot pool reserves and a constant-product model. It is not a live
   quote, and concentrated-liquidity pools can behave differently.
-* **Snapshots are hourly.** Live prices and pools are at most about an hour old when the site deploys, and the page
-  shows how old they are.
+* **Snapshots are scheduled hourly.** GitHub can delay scheduled runs, so live prices and pools can be older than
+  an hour. Every chart and the footer show the snapshot's age.
 
 ## Not financial advice
 
