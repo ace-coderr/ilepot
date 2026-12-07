@@ -26,9 +26,10 @@ interface Case {
 }
 
 const CASES: Case[] = [
-  { label: 'PAXG, 12 months', weights: { 'pax-gold': 1 }, months: 12, start: '2023-07-01' },
+  // Two early windows check the pre-2020-10 NGN data that only the single-call fetch returns.
+  { label: 'PAXG, 12 months (pre-float)', weights: { 'pax-gold': 1 }, months: 12, start: '2019-10-01' },
+  { label: 'USDC, 12 months (pre-float)', weights: { 'usd-coin': 1 }, months: 12, start: '2019-11-01' },
   { label: 'SOL, 12 months', weights: { solana: 1 }, months: 12, start: '2024-01-15' },
-  { label: 'USDC, 6 months', weights: { 'usd-coin': 1 }, months: 6, start: '2024-06-01' },
   { label: 'XAUT, 12 months', weights: { 'tether-gold': 1 }, months: 12, start: '2024-03-10' },
   {
     label: '50% USDC / 50% PAXG, 18 months',

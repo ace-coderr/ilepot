@@ -145,6 +145,39 @@ describe('coverage backtest (fixture A, 2 monthly contributions)', () => {
   });
 });
 
+describe('data gaps never count as evidence', () => {
+  // Mirrors CoinGecko's real USDC/NGN history shape: a short early stretch, a
+  // gap of almost two years, then continuous data.
+  const s: PricePoint[] = [
+    '2018-10-01',
+    '2018-11-01',
+    '2018-12-01',
+    '2020-10-01',
+    '2020-11-01',
+    '2020-12-01',
+    '2021-01-01',
+  ].map((date) => ({ date, price: 100 }));
+  it('measures span and independence over contiguous segments only', () => {
+    const r = runBacktest({
+      series: { a: s },
+      weights: { a: 1 },
+      months: 1,
+      billNgn: 1,
+      maxStaleDays: 0,
+      monthlyContributionNgn: 1,
+    });
+    // Windows: 2018-10-01, 2018-11-01, 2020-10-01, 2020-11-01, 2020-12-01. None spans the gap.
+    expect(r.windows.map((w) => w.start)).toEqual(['2018-10-01', '2018-11-01', '2020-10-01', '2020-11-01', '2020-12-01']);
+    const a = r.all!;
+    // Segment 1: 2018-10-01 → 2018-12-01 = 61 days. Segment 2: 2020-10-01 → 2021-01-01 = 92 days.
+    expect(a.historySegments).toBe(2);
+    expect(a.historySpanDays).toBe(153); // not the ~823 calendar days from first start to last end
+    // 1-month window = 30.4375 days: floor(61/30.4375) = 2, floor(92/30.4375) = 3.
+    expect(a.independentWindows).toBe(5);
+    expect(a.independentYears).toBe(0);
+  });
+});
+
 describe('naira float regime flag', () => {
   // Monthly closes around the 14 June 2023 float, all at 100 (value irrelevant here).
   const s: PricePoint[] = ['2023-05-14', '2023-06-13', '2023-06-14', '2023-07-14', '2023-08-14'].map((date) => ({

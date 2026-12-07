@@ -4,7 +4,7 @@
  * Everything under src/web/ can be deleted without touching src/engine or src/data.
  */
 import { useEffect, useState } from 'react';
-import { loadHistory, loadManifest, loadMints, loadPools, loadPrices } from '../data/loaders';
+import { continuousFrom, loadHistory, loadManifest, loadMints, loadPools, loadPrices } from '../data/loaders';
 import { ATTRIBUTION, HISTORY_COINS, type HistoryFile, type ManifestFile, type MintsFile, type PoolsFile, type PricesFile } from '../data/schemas';
 import { NAIRA_FLOAT_DATE } from '../engine/backtest';
 
@@ -85,6 +85,7 @@ export function DataStatus() {
               <tr>
                 <th align="left">CoinGecko id</th>
                 <th align="left">Earliest close</th>
+                <th align="left">Continuous from</th>
                 <th align="left">Latest close</th>
                 <th align="right">Daily points</th>
                 <th align="right">Latest NGN close</th>
@@ -103,6 +104,7 @@ export function DataStatus() {
                       <code>{h.coinId}</code>
                     </td>
                     <td>{h.earliestDate}</td>
+                    <td>{continuousFrom(h)}</td>
                     <td>{h.latestDate}</td>
                     <td align="right">{h.pointCount.toLocaleString()}</td>
                     <td align="right">{ngn(last[1])}</td>

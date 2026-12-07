@@ -7,11 +7,11 @@ export const HISTORY_FROM_SEC = Date.UTC(2013, 0, 1) / 1000;
 
 /**
  * Chunk size for market_chart/range requests. null = whole range in one call.
- * Chunking is always correct (results are merged and de-duplicated by day);
- * one call is only used once `npm run verify:cg` shows it returns the same
- * full daily range (see docs/verification.md).
+ * Verified in docs/verification.md: for vs_currency=ngn a single call returns
+ * the complete daily range, while 365-day chunks silently drop the NGN data
+ * before 2020-10-15. So one call per asset is used.
  */
-export const HISTORY_CHUNK_DAYS: number | null = 365;
+export const HISTORY_CHUNK_DAYS: number | null = null;
 
 export type RawPoint = [number, number | null];
 export type DailyPoint = [string, number];

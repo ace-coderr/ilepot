@@ -70,11 +70,13 @@ export interface CoverageSummary {
   firstStart: string;
   lastStart: string;
   lastEnd: string;
-  /** Calendar span of history the windows draw on, first start to last end. */
+  /** Days of history the windows draw on (union of window intervals; data gaps excluded). */
   historySpanDays: number;
-  /** Whole years in that span: the honest count of independent years of evidence. */
+  /** Contiguous stretches of history (more than 1 when the data has a gap). */
+  historySegments: number;
+  /** Whole years of contiguous history: the honest count of independent years of evidence. */
   independentYears: number;
-  /** Non-overlapping windows that fit in that span. */
+  /** Non-overlapping windows that fit in that history. */
   independentWindows: number;
 }
 
@@ -187,8 +189,21 @@ export function summarize(windows: readonly WindowResult[], months: number): Cov
   const ratios = windows.map((w) => w.ratio);
   const firstStart = windows[0]!.start;
   const last = windows.at(-1)!;
-  const historySpanDays = dayNumber(last.end) - dayNumber(firstStart);
+  // Merge the [start, end] intervals the windows cover. A gap in the data
+  // (no window can span it) splits the history into segments; the gap itself
+  // is never counted as evidence.
+  const segments: Array<[number, number]> = [];
+  for (const w of windows) {
+    const s = dayNumber(w.start);
+    const e = dayNumber(w.end);
+    const seg = segments.at(-1);
+    if (seg && s <= seg[1]) seg[1] = Math.max(seg[1], e);
+    else segments.push([s, e]);
+  }
   const windowDays = (months * 365.25) / 12;
+  const historySpanDays = segments.reduce((sum, [s, e]) => sum + (e - s), 0);
+  const independentYears = segments.reduce((sum, [s, e]) => sum + Math.floor((e - s) / 365.25), 0);
+  const independentWindows = segments.reduce((sum, [s, e]) => sum + Math.floor((e - s) / windowDays), 0);
   return {
     windows: windows.length,
     coverRate: covered / windows.length,
@@ -204,8 +219,9 @@ export function summarize(windows: readonly WindowResult[], months: number): Cov
     lastStart: last.start,
     lastEnd: last.end,
     historySpanDays,
-    independentYears: Math.floor(historySpanDays / 365.25),
-    independentWindows: Math.floor(historySpanDays / windowDays),
+    historySegments: segments.length,
+    independentYears,
+    independentWindows,
   };
 }
 

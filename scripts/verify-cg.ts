@@ -58,27 +58,38 @@ async function main(): Promise<void> {
     `Requested from ${isoDay(HISTORY_FROM_SEC * 1000)} to ${isoDay(now.getTime())}. “Single call” requests the whole range at once;`,
     '“chunked” requests consecutive 365-day ranges and merges them. If both agree, one call is enough.',
     '',
-    '| Coin id | Earliest daily point | Latest daily point | Daily points (single call) | Daily points (chunked) | Single-call raw points | One call enough? |',
-    '|---|---|---|---|---|---|---|',
+    '| Coin id | Single call: earliest | Single call: daily points | Single call: gaps > 3 days | Chunked: earliest | Chunked: daily points (calls) | Chunked: gaps > 3 days | Latest |',
+    '|---|---|---|---|---|---|---|---|',
   );
-  let allSingle = true;
+  const gaps = (pts: ReadonlyArray<readonly [string, number]>) => {
+    const out: string[] = [];
+    for (let i = 1; i < pts.length; i++) {
+      const d = (Date.parse(pts[i]![0]) - Date.parse(pts[i - 1]![0])) / 86_400_000;
+      if (d > 3) out.push(`${pts[i - 1]![0]} → ${pts[i]![0]}`);
+    }
+    return out;
+  };
+  let singleCovers = true;
+  const gapNotes: string[] = [];
   for (const id of HISTORY_COINS) {
     const single = await fetchNgnHistory(client, id, { toSec, chunkDays: null });
     const chunked = await fetchNgnHistory(client, id, { toSec, chunkDays: 365 });
-    const same =
-      single.points.length === chunked.points.length &&
-      single.points[0]?.[0] === chunked.points[0]?.[0] &&
-      single.points.at(-1)?.[0] === chunked.points.at(-1)?.[0];
-    if (!same) allSingle = false;
+    const sg = gaps(single.points);
+    const cg = gaps(chunked.points);
+    const singleDates = new Set(single.points.map((p) => p[0]));
+    const covers = chunked.points.every((p) => singleDates.has(p[0])) && sg.length === 0;
+    if (!covers) singleCovers = false;
+    if (sg.length) gapNotes.push(`- \`${id}\` single call gaps: ${sg.join(', ')}`);
+    if (cg.length) gapNotes.push(`- \`${id}\` chunked gaps: ${cg.join(', ')}`);
     push(
-      `| \`${id}\` | ${single.points[0]?.[0] ?? 'none'} | ${single.points.at(-1)?.[0] ?? 'none'} | ${single.points.length} | ${chunked.points.length} (${chunked.calls} calls) | ${single.rawCount} | ${same ? 'yes' : '**no, chunk**'} |`,
+      `| \`${id}\` | ${single.points[0]?.[0] ?? 'none'} | ${single.points.length} | ${sg.length} | ${chunked.points[0]?.[0] ?? 'none'} | ${chunked.points.length} (${chunked.calls}) | ${cg.length} | ${single.points.at(-1)?.[0] ?? 'none'} |`,
     );
   }
+  push('', ...gapNotes, '');
   push(
-    '',
-    allSingle
-      ? '**Finding:** the full daily range comes back in one call for every asset; the snapshot uses one call per asset.'
-      : '**Finding:** at least one asset needs chunking; the snapshot must chunk (set `HISTORY_CHUNK_DAYS`).',
+    singleCovers
+      ? '**Finding:** one call returns the full, gap-free daily range for every asset and includes every day the chunked fetch returns. Chunking is not needed; the snapshot uses one call per asset (`HISTORY_CHUNK_DAYS = null`).'
+      : '**Finding:** the single call is missing days or has gaps for at least one asset; review before changing `HISTORY_CHUNK_DAYS`.',
     '',
   );
 

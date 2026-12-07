@@ -44,6 +44,20 @@ export const loadPools = (baseUrl: string) => loadJson(baseUrl, LIVE_FILES.pools
 export const loadHistory = (baseUrl: string, coinId: string) =>
   loadJson(baseUrl, historyFileName(coinId), historyFileSchema);
 
+/**
+ * First date of the latest unbroken stretch of daily closes (no gap longer
+ * than `maxGapDays`). CoinGecko's NGN history can have an isolated early
+ * stretch followed by a long gap; this is where usable history really starts.
+ */
+export function continuousFrom(file: HistoryFile, maxGapDays = 3): string {
+  const p = file.points;
+  for (let i = p.length - 1; i > 0; i--) {
+    const gap = (Date.parse(p[i]![0]) - Date.parse(p[i - 1]![0])) / 86_400_000;
+    if (gap > maxGapDays) return p[i]![0];
+  }
+  return p[0]![0];
+}
+
 /** Converts a history file into the engine's PricePoint series. */
 export function toSeries(file: HistoryFile): PricePoint[] {
   return file.points.map(([date, price]) => ({ date, price }));
