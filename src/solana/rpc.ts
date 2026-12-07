@@ -1,0 +1,141 @@
+import { Connection, PublicKey, type ParsedTransactionWithMeta } from '@solana/web3.js';
+import { CLUSTERS, rpcUrlFor, type ClusterId } from '../lib/solana-core';
+import { verifyContributions, type ObservedTx, type PotSpec, type Verification } from '../lib/verify';
+import { normalizeParsedTx, type ParsedTxLike } from './normalize';
+import { TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from './token';
+
+/** Public RPC overrides from the build environment. Keyed URLs are refused by rpcUrlFor. */
+const OVERRIDES: Record<ClusterId, string | undefined> = { devnet: undefined, mainnet: undefined };
+const conns = new Map<ClusterId, Connection>();
+
+/** Set public RPC overrides (the app passes VITE_SOLANA_RPC_*). Keyed URLs are ignored by rpcUrlFor. */
+export function configureRpc(o: Partial<Record<ClusterId, string | undefined>>): void {
+  Object.assign(OVERRIDES, o);
+  conns.clear();
+}
+
+export function rpcEndpoint(cluster: ClusterId): string {
+  return rpcUrlFor(cluster, OVERRIDES[cluster]);
+}
+export function connectionFor(cluster: ClusterId): Connection {
+  let c = conns.get(cluster);
+  if (!c) {
+    c = new Connection(rpcEndpoint(cluster), { commitment: 'confirmed', disableRetryOnRateLimit: true });
+    conns.set(cluster, c);
+  }
+  return c;
+}
+
+export class RpcUnreachable extends Error {
+  constructor(cluster: ClusterId, cause: string) {
+    super(`The public ${cluster} RPC is unreachable from this page (${cause}). Retry in a moment.`);
+  }
+}
+
+/** A short, readable cause for an RPC failure (the raw JSON-RPC body is not shown). */
+export function rpcFailure(message: string): string {
+  if (/\b403\b/.test(message)) return 'HTTP 403: it refuses requests from web pages';
+  if (/\b429\b/.test(message)) return 'HTTP 429: rate-limited';
+  if (/timed out/.test(message)) return message;
+  if (/fetch|network|Failed to/i.test(message)) return 'network error or blocked by the browser';
+  return message.slice(0, 80);
+}
+
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error(`timed out after ${ms / 1000}s`)), ms))]);
+}
+
+/** Confirms the RPC answers and really serves the expected cluster (by genesis hash). */
+export async function checkCluster(cluster: ClusterId): Promise<string> {
+  let gh: string;
+  try {
+    gh = await withTimeout(connectionFor(cluster).getGenesisHash(), 12_000);
+  } catch (e) {
+    throw new RpcUnreachable(cluster, rpcFailure((e as Error).message));
+  }
+  if (gh !== CLUSTERS[cluster].genesisHash) throw new Error(`The ${cluster} RPC reports a different cluster (genesis hash mismatch).`);
+  return gh;
+}
+
+/**
+ * Funded progress from the chain: every signature that touched the pot's
+ * reference key, fetched and run through the verifier. Nothing local counts.
+ */
+export async function verifyPot(spec: PotSpec): Promise<Verification & { checked: number }> {
+  const conn = connectionFor(spec.cluster);
+  const genesis = await checkCluster(spec.cluster);
+  const sigs = await withTimeout(conn.getSignaturesForAddress(new PublicKey(spec.reference), { limit: 1000 }, 'confirmed'), 20_000);
+  const observed: ObservedTx[] = [];
+  for (let i = 0; i < sigs.length; i += 50) {
+    const batch = sigs.slice(i, i + 50).map((s) => s.signature);
+    const parsed = await withTimeout(
+      conn.getParsedTransactions(batch, { commitment: 'confirmed', maxSupportedTransactionVersion: 0 }),
+      30_000,
+    );
+    parsed.forEach((p: ParsedTransactionWithMeta | null, k) => {
+      if (p) observed.push(normalizeParsedTx(p as unknown as ParsedTxLike, genesis));
+      else observed.push({ signature: batch[k]!, genesisHash: genesis, slot: 0, blockTime: null, ok: false, errorText: 'not found', accountKeys: [], memos: [], transfers: [] });
+    });
+  }
+  return { ...verifyContributions(spec, observed), checked: observed.length };
+}
+
+export interface Holding {
+  mint: string | null;
+  amount: bigint;
+  decimals: number;
+}
+
+type ParsedTokenData = { parsed?: { info?: { mint?: string; tokenAmount?: { amount: string; decimals: number } } } };
+
+/**
+ * Sums token accounts by verified mint address. Anything else, including a
+ * token that copies a verified symbol or name, is only counted as "ignored"
+ * (when it has a balance). Pure, so it is unit-tested.
+ */
+export function pickVerified(
+  accounts: ReadonlyArray<unknown>,
+  verifiedMints: ReadonlyArray<{ mint: string }>,
+): { tokens: Holding[]; ignored: number } {
+  const want = new Set(verifiedMints.map((m) => m.mint));
+  const totals = new Map<string, Holding>();
+  let ignored = 0;
+  for (const data of accounts) {
+    const info = (data as ParsedTokenData).parsed?.info;
+    if (!info?.mint || !info.tokenAmount) continue;
+    if (!want.has(info.mint)) {
+      if (info.tokenAmount.amount !== '0') ignored++;
+      continue;
+    }
+    const prev = totals.get(info.mint);
+    totals.set(info.mint, {
+      mint: info.mint,
+      decimals: info.tokenAmount.decimals,
+      amount: (prev?.amount ?? 0n) + BigInt(info.tokenAmount.amount),
+    });
+  }
+  return { tokens: [...totals.values()], ignored };
+}
+
+/**
+ * SOL plus balances of the given verified mints only, across both the Token
+ * and Token-2022 programs. Tokens are matched by mint address; any other
+ * token (including lookalikes using the same symbol) is counted only as
+ * "ignored".
+ */
+export async function verifiedHoldings(
+  cluster: ClusterId,
+  owner: string,
+  verifiedMints: ReadonlyArray<{ mint: string; decimals: number | null }>,
+): Promise<{ sol: bigint; tokens: Holding[]; ignored: number }> {
+  const conn = connectionFor(cluster);
+  await checkCluster(cluster);
+  const pk = new PublicKey(owner);
+  const [sol, classic, t22] = await Promise.all([
+    withTimeout(conn.getBalance(pk, 'confirmed'), 15_000),
+    withTimeout(conn.getParsedTokenAccountsByOwner(pk, { programId: TOKEN_PROGRAM_ID }, 'confirmed'), 20_000),
+    withTimeout(conn.getParsedTokenAccountsByOwner(pk, { programId: TOKEN_2022_PROGRAM_ID }, 'confirmed'), 20_000),
+  ]);
+  const { tokens, ignored } = pickVerified([...classic.value, ...t22.value].map((a) => a.account.data), verifiedMints);
+  return { sol: BigInt(sol), tokens, ignored };
+}

@@ -322,7 +322,7 @@ export default function Landing() {
             {
               n: '03',
               t: 'Fund',
-              d: 'Your saved plan keeps its schedule today. Funding a pot on Solana arrives with wallet support.',
+              d: 'Save a USDC or SOL plan as a pot and fund it on Solana devnet (test funds). Progress is read from the chain.',
               I: IllusFund,
               to: '/pot',
             },

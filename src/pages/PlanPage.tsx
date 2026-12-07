@@ -8,7 +8,10 @@ import { ChartFoot, Legend, Notice } from '../components/chart-kit';
 import { HBars } from '../components/charts';
 import { Switch } from '../components/fields';
 import { IconCheck } from '../components/Icons';
-import { newId, todayIso } from '../lib/bill';
+import { newId, todayIso, type SavedPlan } from '../lib/bill';
+import { useCreatePot } from '../app/useCreatePot';
+import { HoldLine } from '../components/pot/Holdings';
+import { FEATURES } from '../app/features';
 import { goldProxy, rankGoldByDepth, suggestedGold, type MintDepth } from '../lib/derive';
 import { formatDate, formatMonth, formatNgn, formatPct, formatUsd } from '../lib/format';
 import { DEFAULT_HISTORY_START, SINGLE_SOURCE_BEFORE, runScenario, type AssetKey, type SolveOutcome } from '../lib/scenario';
@@ -60,10 +63,13 @@ export default function PlanPage() {
   ];
   const cashMonthly = monthlyOf(cash);
 
-  const onSave = (row: (typeof rows)[number]) => {
-    if (!bill || active.isExample) return;
+  const createPot = useCreatePot();
+  const [potSaved, setPotSaved] = useState<{ choice: Choice; ok: boolean; message?: string } | null>(null);
+
+  const buildPlan = (row: (typeof rows)[number]): SavedPlan | null => {
+    if (!bill || active.isExample) return null;
     const monthly = monthlyOf(row.solve);
-    if (monthly === null) return;
+    if (monthly === null) return null;
     const today = todayIso();
     let coverRate = 1;
     let windows = 0;
@@ -78,12 +84,12 @@ export default function PlanPage() {
         monthlyNgn: monthly,
         includeSingleSource: singleSource,
       });
-      if (run.kind !== 'market' || !run.result.all) return;
+      if (run.kind !== 'market' || !run.result.all) return null;
       coverRate = run.result.all.coverRate;
       windows = run.result.all.windows;
       independentYears = run.result.all.independentYears;
     }
-    const ok = savePlan({
+    return {
       id: newId(),
       bill,
       asset: row.asset,
@@ -97,8 +103,18 @@ export default function PlanPage() {
       independentYears,
       includeSingleSource: singleSource,
       savedAt: new Date().toISOString(),
-    });
-    setSaved({ choice: row.choice, ok });
+    };
+  };
+  const onSave = (row: (typeof rows)[number]) => {
+    const plan = buildPlan(row);
+    if (plan) setSaved({ choice: row.choice, ok: savePlan(plan) });
+  };
+  const onSavePot = async (row: (typeof rows)[number]) => {
+    const plan = buildPlan(row);
+    if (!plan) return;
+    if (!savePlan(plan)) return setPotSaved({ choice: row.choice, ok: false, message: 'This browser would not store the plan (private mode or storage turned off).' });
+    const r = await createPot(plan);
+    setPotSaved(r.ok ? { choice: row.choice, ok: true } : { choice: row.choice, ok: false, message: r.message });
   };
 
   return (
@@ -124,6 +140,13 @@ export default function PlanPage() {
             </>
           )}
         </Notice>
+        {FEATURES.wallet && <HoldLine />}
+        {FEATURES.wallet && (
+          <p className="small muted" style={{ margin: 0 }}>
+            USDC and SOL plans can be saved as a pot and funded on devnet (test funds, no value). Gold stays plannable; gold funding is
+            mainnet-only and not enabled.
+          </p>
+        )}
       </header>
 
       <div className="stack" style={{ gap: 24 }}>
@@ -204,6 +227,24 @@ export default function PlanPage() {
                               'Save plan'
                             )}
                           </button>
+                          {FEATURES.wallet && (r.choice === 'usd-coin' || r.choice === 'solana') && (
+                            <button
+                              type="button"
+                              className="btn btn-sm"
+                              style={{ marginLeft: 8 }}
+                              disabled={active.isExample || mth === null}
+                              onClick={() => void onSavePot(r)}
+                              aria-label={`Save the ${r.name} plan as a devnet pot`}
+                            >
+                              {potSaved?.choice === r.choice && potSaved.ok ? (
+                                <>
+                                  <IconCheck size={16} /> Pot created
+                                </>
+                              ) : (
+                                'Save as pot'
+                              )}
+                            </button>
+                          )}
                         </td>
                       </tr>
                     );
@@ -218,6 +259,13 @@ export default function PlanPage() {
                 </Notice>
               )}
               {saved && !saved.ok && <Notice kind="warn">This browser would not store the plan (private mode or storage turned off).</Notice>}
+              {potSaved?.ok && (
+                <Notice icon={<IconCheck size={18} />}>
+                  Pot created with a commitment to this plan. <Link to="/pot">Set its address and fund it in your Pot</Link> (devnet, test
+                  funds).
+                </Notice>
+              )}
+              {potSaved && !potSaved.ok && <Notice kind="warn">{potSaved.message}</Notice>}
             </div>
             <ChartFoot note={singleSource ? 'includes single-source NGN data' : `start dates from ${formatMonth(DEFAULT_HISTORY_START)}`} />
           </Card>

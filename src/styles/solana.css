@@ -1,0 +1,105 @@
+/*
+ * Styles for the wallet dialog and pot screens. Imported by those lazy
+ * components only, so the landing page does not download them.
+ */
+.modal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.72);
+  overflow-y: auto;
+}
+.modal {
+  width: min(460px, 100%);
+  background: #0d0d0d;
+}
+.modal-in {
+  animation: modal-in 0.25s var(--ease) both;
+}
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.wallet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.wallet-option {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.wallet-option img {
+  border-radius: 6px;
+}
+.wallet-option span:nth-of-type(2) {
+  margin-left: auto;
+}
+.hash {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.inst-bars {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(26px, 1fr));
+  gap: 4px;
+}
+.inst-bar {
+  height: 40px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  background: repeating-linear-gradient(45deg, rgba(245, 245, 245, 0.55) 0 1.5px, transparent 1.5px 6px);
+}
+.inst-bar[data-funded='true'] {
+  background: var(--text);
+  border-color: var(--text);
+}
+.inst-bar[data-due='false'][data-funded='false'] {
+  opacity: 0.45;
+}
+.qr {
+  width: min(260px, 100%);
+  aspect-ratio: 1;
+  background: #fff;
+  border-radius: var(--r-md);
+  padding: 10px;
+}
+.qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pay-url {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+  color: var(--text-2);
+}
+.status-line {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.9rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-in {
+    animation: none;
+  }
+}
+.card-title.wrap {
+  flex-wrap: wrap;
+}
+.card-title.wrap .tag {
+  white-space: normal;
+}

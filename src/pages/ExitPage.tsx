@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { jupiterQuote, JUPITER_QUOTE_URL } from '../solana/jupiter';
+import { formatUnits } from '../lib/solana-core';
 import { Link } from 'react-router';
 import { useSnapshot } from '../app/data';
 import { Card, Reveal } from '../app/motion';
@@ -8,6 +10,12 @@ import { NairaField, NumberField, Segmented } from '../components/fields';
 import { EXIT_DEPTH_LABEL, cashOutGap, estimateExitDepth } from '../engine';
 import { quoteSidePools } from '../lib/derive';
 import { formatNgn, formatPct, formatUsd } from '../lib/format';
+
+type LiveQuoteRow = { ok: true; outUsd: number; impact: number; route: string } | { ok: false; error: string };
+type Live =
+  | { status: 'idle' }
+  | { status: 'loading'; key: string }
+  | { status: 'done'; key: string; at: number; byMint: Record<string, LiveQuoteRow> };
 
 export default function ExitPage() {
   const snap = useSnapshot();
@@ -34,10 +42,41 @@ export default function ExitPage() {
   const gap = cgRate && userRate && userRate > 0 ? cashOutGap(cgRate, userRate) : null;
   const effRate = gap ? gap.userNgnPerUsd : cgRate;
 
+  const usdcMint = snap.mints?.mints.find((m) => m.role === 'usdc')?.mint ?? null;
+  const [live, setLive] = useState<Live>({ status: 'idle' });
+  const sizeKey = `${potUsd ?? ''}`;
+
   const rows = useMemo(() => {
     const mints = snap.depths.filter((d) => d.role !== 'usdc').sort((a, b) => b.usdcDepthUsd - a.usdcDepthUsd);
     return mints.map((d) => ({ d, est: !sizeError && potUsd !== null ? estimateExitDepth(potUsd, quoteSidePools(d)) : null }));
   }, [snap.depths, potUsd, sizeError]);
+
+  /** Live quotes from Jupiter's keyless API, one mint at a time. Falls back to the estimate, and says so, if blocked. */
+  const getLive = async () => {
+    if (potUsd === null || sizeError || !usdcMint) return;
+    const key = sizeKey;
+    setLive({ status: 'loading', key });
+    const byMint: Record<string, LiveQuoteRow> = {};
+    for (const { d } of rows) {
+      const m = snap.mints?.mints.find((x) => x.mint === d.mint);
+      const usd = snap.prices?.prices[d.coinId]?.usd;
+      if (!m || m.decimals === null || !usd) {
+        byMint[d.mint] = { ok: false, error: 'no price or decimals in the snapshot' };
+        continue;
+      }
+      const amount = BigInt(Math.floor((potUsd / usd) * 10 ** m.decimals));
+      try {
+        const q = await jupiterQuote(d.mint, usdcMint, amount);
+        byMint[d.mint] = { ok: true, outUsd: Number(formatUnits(q.outAmount, 6)), impact: q.priceImpact, route: q.routeLabels.join(' → ') };
+      } catch (e) {
+        byMint[d.mint] = { ok: false, error: (e as Error).message };
+      }
+    }
+    setLive({ status: 'done', key, at: Date.now(), byMint });
+  };
+  const liveNow = live.status === 'done' && live.key === sizeKey ? live : null;
+  const liveErrors = liveNow ? Object.values(liveNow.byMint).flatMap((q) => (q.ok ? [] : [q.error])) : [];
+  const liveFailed = !!liveNow && liveErrors.length === Object.keys(liveNow.byMint).length;
 
   return (
     <div className="page container">
@@ -103,6 +142,33 @@ export default function ExitPage() {
           <strong>Estimated slippage, not a quote.</strong> {EXIT_DEPTH_LABEL}
         </Notice>
 
+        <Card as="section" className="card-pad stack" aria-labelledby="live-title" style={{ gap: 12 }}>
+          <div className="card-title" style={{ marginBottom: 0 }}>
+            <h2 id="live-title" className="h3" style={{ margin: 0 }}>
+              Live quote
+            </h2>
+            <span className="tag">source: Jupiter quote API</span>
+          </div>
+          <p className="small muted" style={{ margin: 0 }}>
+            Ask Jupiter’s keyless quote API (mainnet, read-only, nothing is signed) what selling this pot into USDC would return now,
+            next to the pool-reserve estimate. Requests go from your browser to {new URL(JUPITER_QUOTE_URL).host}.
+          </p>
+          <div className="row" style={{ gap: 12 }}>
+            <button type="button" className="btn btn-sm" onClick={() => void getLive()} disabled={live.status === 'loading' || !!sizeError || potUsd === null || !usdcMint}>
+              {live.status === 'loading' ? 'Asking Jupiter…' : liveNow ? 'Refresh live quotes' : 'Get live quotes'}
+            </button>
+            <span className="small" aria-live="polite">
+              {liveNow
+                ? liveFailed
+                  ? `Live quote unavailable from this page (${liveErrors[0] ?? 'blocked'}). Showing the pool-reserve estimate only.`
+                  : `Live quotes at ${new Date(liveNow.at).toLocaleTimeString('en-GB')}. Prices move: a quote is not a fill.`
+                : live.status === 'done'
+                  ? 'Sell size changed: refresh the live quotes.'
+                  : ''}
+            </span>
+          </div>
+        </Card>
+
         {snap.loading ? (
           <p className="loading">Loading pool depth…</p>
         ) : rows.length === 0 ? (
@@ -126,6 +192,7 @@ export default function ExitPage() {
                         <th scope="col">Headline liquidity</th>
                         <th scope="col">Est. slippage</th>
                         <th scope="col">Est. USDC out</th>
+                        <th scope="col">Live quote</th>
                         <th scope="col">In naira{gap ? ' (your rate)' : ''}</th>
                         <th scope="col">Flags</th>
                       </tr>
@@ -138,6 +205,19 @@ export default function ExitPage() {
                           <td className="num faint">{formatUsd(d.headlineUsd, { compact: true })}</td>
                           <td className="num">{est ? (est.noDepth ? 'cannot sell' : `≈ ${formatPct(est.priceImpact, 2)}`) : '—'}</td>
                           <td className="num">{est && !est.noDepth ? `≈ ${formatUsd(est.expectedOutUsd)}` : '—'}</td>
+                          <td className="num small">
+                            {(() => {
+                              const q = liveNow?.byMint[d.mint];
+                              if (!q) return '—';
+                              if (!q.ok) return <span className="faint">unavailable</span>;
+                              return (
+                                <span title={q.route}>
+                                  {formatUsd(q.outUsd)}
+                                  {Number.isFinite(q.impact) ? ` · ${formatPct(q.impact, 2)}` : ''}
+                                </span>
+                              );
+                            })()}
+                          </td>
                           <td className="num">{est && !est.noDepth && effRate ? `≈ ${formatNgn(est.expectedOutUsd * effRate)}` : '—'}</td>
                           <td className="small">
                             {est?.includesConcentrated && <span className="tag tag-dashed">CLMM</span>}{' '}
@@ -157,6 +237,10 @@ export default function ExitPage() {
                   <li>
                     <strong>CLMM</strong>: concentrated-liquidity pools can be deeper near the current price or run out of range
                     sooner than the constant-product estimate.
+                  </li>
+                  <li>
+                    <strong>Live quote</strong>: Jupiter’s routed quote (USDC out · price impact), labelled with its source. Est. columns are
+                    IléPot’s pool-reserve estimate from the CoinGecko snapshot.
                   </li>
                   <li>
                     Headline liquidity counts both sides of each pool and is shown only for contrast. It is not used.

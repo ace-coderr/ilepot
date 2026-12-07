@@ -18,12 +18,20 @@
     "snapshot": "tsx scripts/snapshot.ts",
     "audit:spotcheck": "tsx scripts/audit-spotcheck.ts",
     "scan:secrets": "tsx scripts/scan-secrets.ts",
-    "fetch:live": "tsx scripts/fetch-live.ts"
+    "fetch:live": "tsx scripts/fetch-live.ts",
+    "devnet:e2e": "tsx scripts/devnet-e2e.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/inter-tight": "^5.3.1",
+    "@solana/wallet-standard-features": "^1.5.0",
+    "@solana/web3.js": "~1.99.0",
+    "@wallet-standard/app": "^1.1.1",
+    "@wallet-standard/base": "^1.1.1",
+    "@wallet-standard/features": "^1.1.1",
+    "buffer": "^6.0.3",
     "motion": "^15.0.1",
+    "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.3",

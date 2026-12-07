@@ -1140,3 +1140,73 @@ html[data-motion='reduced'] .marquee-track {
 .prose strong {
   color: var(--text);
 }
+
+/* ---------- Solana: network pill, wallet dialog, pots ---------- */
+.cluster-wrap {
+  position: relative;
+}
+.cluster-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 1px dashed var(--line-strong);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cluster-pill:hover {
+  background: var(--fill-1);
+}
+.cluster-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text);
+}
+.cluster-dot-test {
+  background: transparent;
+  border: 1.5px solid var(--text);
+}
+.cluster-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: min(280px, calc(100vw - 32px));
+  padding: 6px;
+  display: grid;
+  gap: 4px;
+  background: rgba(10, 10, 10, 0.96);
+  z-index: 70;
+}
+.cluster-option {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.cluster-option:hover {
+  background: var(--fill-1);
+}
+.cluster-option[aria-pressed='true'] {
+  border-color: var(--line-strong);
+  background: var(--fill-2);
+}
+@media (max-width: 860px) {
+  .cluster-pill {
+    padding: 0 12px;
+  }
+}

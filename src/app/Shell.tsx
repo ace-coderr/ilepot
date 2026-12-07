@@ -1,7 +1,7 @@
-import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { AnimatePresence, m } from 'motion/react';
-import { IconClose, IconExternal, IconMenu, IconWallet, Wordmark } from '../components/Icons';
+import { IconClose, IconExternal, IconMenu, Wordmark } from '../components/Icons';
 import { COINGECKO_URL, FEATURES, REPO_URL } from './features';
 import { EASE, useCursorGlow, useMotionPref } from './motion';
 import { useNow, useSnapshot } from './data';
@@ -15,6 +15,35 @@ export const NAV = [
   { to: '/exit', label: 'Exit' },
   { to: '/method', label: 'Method' },
 ] as const;
+
+const NetworkControls = lazy(() => import('./NetworkControls'));
+
+/** Shown until the small network-controls chunk loads: same size, same label, no behaviour. */
+function NetworkFallback({ part }: { part: 'cluster' | 'wallet' | 'menu' }) {
+  if (part === 'cluster') {
+    let cluster = 'devnet';
+    try {
+      if (window.localStorage.getItem('ilepot:cluster:v1') === '"mainnet"') cluster = 'mainnet';
+    } catch {
+      /* storage unavailable: devnet */
+    }
+    return (
+      <span className="cluster-pill" aria-hidden="true">
+        <span className={`cluster-dot${cluster === 'devnet' ? ' cluster-dot-test' : ''}`} />
+        {cluster === 'devnet' ? 'Devnet' : 'Mainnet'}
+      </span>
+    );
+  }
+  return null;
+}
+
+function Net({ part }: { part: 'cluster' | 'wallet' | 'menu' }) {
+  return (
+    <Suspense fallback={<NetworkFallback part={part} />}>
+      <NetworkControls part={part} />
+    </Suspense>
+  );
+}
 
 function NavPill({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { pathname } = useLocation();
@@ -58,11 +87,10 @@ function NavPill({ onOpenMenu }: { onOpenMenu: () => void }) {
           ))}
         </div>
         <div className="nav-right">
+          {FEATURES.wallet && <Net part="cluster" />}
           {FEATURES.wallet && (
             <span className="wallet-slot">
-              <button type="button" className="btn btn-primary btn-sm">
-                <IconWallet size={16} /> Connect wallet
-              </button>
+              <Net part="wallet" />
             </span>
           )}
           <button type="button" className="menu-btn" aria-label="Open menu" aria-haspopup="dialog" onClick={onOpenMenu}>
@@ -148,9 +176,11 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
               </m.div>
             ))}
           </nav>
-          <p className="faint small" style={{ marginTop: 'auto', paddingTop: 32 }}>
-            {FEATURES.wallet ? null : 'Wallet support lands with the Solana layer.'}
-          </p>
+          {FEATURES.wallet && (
+            <div style={{ marginTop: 'auto', paddingTop: 32 }} onClick={onClose}>
+              <Net part="menu" />
+            </div>
+          )}
         </m.div>
       )}
     </AnimatePresence>

@@ -231,6 +231,7 @@ export default function MethodPage() {
     ['how', 'How the backtest works'],
     ['plan', 'How the plan is solved'],
     ['exit', 'How exit depth is estimated'],
+    ['funding', 'How funding is verified'],
     ['data', 'Data sources and status'],
     ['verification', 'Verification results'],
     ['limits', 'Known limits'],
@@ -331,6 +332,56 @@ export default function MethodPage() {
         </Reveal>
 
         <Reveal>
+          <Card as="section" className="card-pad" aria-labelledby="funding">
+            <h2 id="funding" className="h2">
+              How funding is verified
+            </h2>
+            <p>
+              A pot is a saved USDC or SOL plan, an address it is paid into, and a random reference key made in your browser. There is
+              no backend and no custom Solana program. Funding runs on <strong>devnet, with test funds that have no value</strong>;
+              mainnet is read-only in this build (balances and exit checks), and mainnet funding is switched off.
+            </p>
+            <ol>
+              <li>
+                <strong>Commitment.</strong> When you save a plan as a pot, IléPot writes the plan as canonical JSON (bill, due date,
+                asset, mint, monthly amount, the token amount per instalment, the schedule, the engine version and the snapshot time)
+                and takes its sha-256 hash. The Pot page shows the hash and recomputes it from the stored plan.
+              </li>
+              <li>
+                <strong>Each instalment is one transaction:</strong> a transfer of the instalment amount to the pot address, with the
+                pot’s reference key attached as a read-only account, plus a memo <code>ilepot:v1:&lt;first 16 hex of the hash&gt;:&lt;n&gt;</code>.
+                You can sign it with a browser wallet, or pay a Solana Pay request (link or QR) that carries the same reference and
+                memo.
+              </li>
+              <li>
+                <strong>Progress comes from the chain only.</strong> IléPot asks a public RPC for every signature that touched the
+                reference key, fetches each transaction, and counts it only if all of these hold: it is on the pot’s cluster (checked
+                by genesis hash), it succeeded, it pays the right mint (or SOL) to the pot address, the amount is at least the
+                instalment, its memo carries this plan’s hash prefix, the reference key is present, and the signature has not been
+                counted already. Anything else is listed as not counted, with the reason. Underpayments are shown with the exact
+                shortfall, never rounded away.
+              </li>
+              <li>
+                <strong>Balances</strong> are read by mint address only: SOL plus the verified mints from the snapshot on mainnet, and
+                Circle’s devnet USDC on devnet, across both token programs. A token that copies a symbol is never counted.
+              </li>
+            </ol>
+            <p>
+              <strong>What the memo proves, and what it doesn’t.</strong> The memo and hash prove which plan a payment was made
+              against: anyone can recompute the hash from the plan and match it to the memo on-chain. They do not prove custody. The
+              pot address belongs to whoever holds its key, who can move the funds at any time; when the pot is your own wallet, an
+              instalment is a transfer to yourself and the funds are not set apart (IléPot marks these as self-transfers). Anyone
+              can also send a payment that mentions your reference; the checks above decide whether it counts.
+            </p>
+            <p>
+              A Solana Pay link carries no network. Set your wallet app to devnet before scanning a devnet request. Transactions
+              signed in a browser wallet are built on a devnet blockhash and sent through IléPot’s devnet RPC, so they cannot land on
+              mainnet.
+            </p>
+          </Card>
+        </Reveal>
+
+        <Reveal>
           <Card as="section" className="card-pad" aria-labelledby="data">
             <h2 id="data" className="h2">
               Data sources and status
@@ -415,6 +466,11 @@ export default function MethodPage() {
               <li>
                 <strong>Not advice.</strong> IléPot shows what history says. It does not know your situation and does not hold
                 funds.
+              </li>
+              <li>
+                <strong>Pots are local and on devnet.</strong> A pot’s plan and reference key live in this browser; clearing site
+                data loses the reference (payments stay on-chain). Devnet tokens have no value, the public RPCs can rate-limit or be
+                unreachable, and the plan commitment proves the agreed plan, not custody.
               </li>
             </ul>
           </Card>

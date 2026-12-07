@@ -155,8 +155,8 @@ export type PlanStatus =
 
 /**
  * Where a saved plan stands on its own schedule, today. Counts how many
- * contribution dates have arrived; it says nothing about money moved,
- * because nothing is funded until wallet support lands.
+ * contribution dates have arrived; it says nothing about money moved.
+ * Funded progress of a pot comes only from the chain (see lib/pot.ts).
  */
 export function planStatus(plan: Pick<SavedPlan, 'startDate' | 'months' | 'bill'>, today: string): PlanStatus {
   const dates = contributionDates(plan.startDate, plan.months);
