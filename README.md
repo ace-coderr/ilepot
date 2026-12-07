@@ -160,9 +160,10 @@ Everything below runs in the browser against public RPCs. There is no backend an
 * **Network pill.** Always visible: `Devnet · test funds, no value` (funding on) or `Mainnet · read-only`
   (balances and exit checks only). RPCs are the public endpoints, or a public override from
   `VITE_SOLANA_RPC_DEVNET` / `VITE_SOLANA_RPC_MAINNET`; a URL that looks keyed is refused. Solana's public
-  mainnet RPC refuses requests from web pages (HTTP 403, tested), so on mainnet the page says "RPC unreachable,
-  retry" instead of showing balances. A keyless public RPC that allows browsers can be set as the
-  `VITE_SOLANA_RPC_MAINNET` repository variable.
+  mainnet RPC refuses requests from web pages (HTTP 403, tested), so the live site reads mainnet through
+  PublicNode's keyless public RPC (`https://solana-rpc.publicnode.com`), set as the `VITE_SOLANA_RPC_MAINNET`
+  repository variable. Its genesis hash is checked before any balance is shown. A local build without the
+  variable falls back to Solana's endpoint and says "RPC unreachable, retry" on mainnet.
 * **Wallet.** Wallet Standard discovery, connect, disconnect and account changes, with no adapter library. The
   address is shown truncated, never logged, and not stored.
 * **Verified balances.** SOL plus every verified mint, from both the Token and Token-2022 programs, matched by

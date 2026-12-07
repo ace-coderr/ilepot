@@ -239,9 +239,12 @@ Tested in the browser with an in-page Wallet Standard test wallet that holds no 
 | `api.mainnet-beta.solana.com` | **HTTP 403 "Access forbidden"** for browser requests | Shows "The public mainnet RPC is unreachable from this page (HTTP 403: it refuses requests from web pages). Retry in a moment." No balances are shown, none are invented |
 | `lite-api.jup.ag/swap/v1/quote` | Works (CORS allowed); live quotes returned for 6 of 7 mints (JPGC has no route) | "Live quote" column next to the pool-reserve estimate, labelled with its source; if blocked, the page says so and keeps the estimate |
 
-A keyless public mainnet RPC that does accept browser requests exists (PublicNode's
-`solana-rpc.publicnode.com` returned the mainnet genesis hash from the same page), but it is not the default:
-it can be set as the `VITE_SOLANA_RPC_MAINNET` repository variable.
+A keyless public mainnet RPC that does accept browser requests exists: PublicNode's
+`solana-rpc.publicnode.com` returned the mainnet genesis hash from the same page, with
+`Access-Control-Allow-Origin: *`. **Since 7 Dec 2026 the deployed site uses it** for mainnet reads, through the
+`VITE_SOLANA_RPC_MAINNET` repository variable. It is a repository variable, not a secret, because it ships
+in the bundle and carries no key. The code default is still Solana's endpoint, so a build without the variable
+shows the 403 state above. Mainnet stays read-only, and the genesis hash is checked before anything is shown.
 
 ### 9.6 No address in the repo, logs or title
 
