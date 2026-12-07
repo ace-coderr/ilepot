@@ -25,7 +25,7 @@ import {
   SystemProgram,
   Transaction,
   sendAndConfirmTransaction,
-  type Connection,
+  Connection,
 } from '@solana/web3.js';
 import {
   CLUSTERS,
@@ -38,12 +38,11 @@ import {
   priceMicro,
   type CommitmentInput,
 } from '../src/lib/solana-core';
-import { verifyContributions, type PotSpec, type Verification } from '../src/lib/verify';
+import { verifyContributions, type PotSpec } from '../src/lib/verify';
 import { contributionDates } from '../src/lib/bill';
-import { checkCluster, connectionFor, verifyPot } from '../src/solana/rpc';
+import { checkCluster, rpcEndpoint, verifyPot, type PotVerification } from '../src/solana/rpc';
 import { buildInstalmentTransaction, instalmentInstructions } from '../src/solana/tx';
 import { MINT_SIZE, TOKEN_PROGRAM_ID, associatedTokenAddress, createAtaIdempotentIx, initializeMint2Ix, mintToIx } from '../src/solana/token';
-import { normalizeParsedTx, type ParsedTxLike } from '../src/solana/normalize';
 
 const ROOT = join(import.meta.dirname, '..');
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -118,8 +117,8 @@ async function send(conn: Connection, tx: Transaction, signers: Keypair[], opts:
  * and network errors are waited out (for about 4 minutes), never fatal: by
  * now the transactions are on-chain and the payer key exists only here.
  */
-async function verifyUntil(spec: PotSpec, expectCount: number): Promise<Verification & { checked: number }> {
-  let last: (Verification & { checked: number }) | null = null;
+async function verifyUntil(spec: PotSpec, expectCount: number): Promise<PotVerification> {
+  let last: PotVerification | null = null;
   for (let i = 0; i < 24; i++) {
     try {
       last = await verifyPot(spec);
@@ -134,7 +133,9 @@ async function verifyUntil(spec: PotSpec, expectCount: number): Promise<Verifica
 }
 
 async function main() {
-  const conn = connectionFor('devnet');
+  // Its own connection for sending, with web3.js's built-in retry on HTTP 429 left on (the app's
+  // shared connection turns it off and retries reads itself). Reads go through verifyPot.
+  const conn = new Connection(rpcEndpoint('devnet'), 'confirmed');
   const genesis = await checkCluster('devnet');
   console.log(`devnet reachable, genesis ${genesis}`);
 
@@ -246,6 +247,7 @@ async function main() {
   });
   failing.tx.sign(payer);
   const failedSig = await conn.sendRawTransaction(failing.tx.serialize(), { skipPreflight: true });
+  console.log(`sent ${failedSig} (expected to fail on-chain)`);
   await conn.confirmTransaction({ signature: failedSig, blockhash: failing.blockhash, lastValidBlockHeight: failing.lastValidBlockHeight }, 'confirmed').catch(() => undefined);
   steps.push({ name: 'Instalment 2 that fails on-chain (insufficient token balance), sent with preflight skipped', expect: 'unmatched: failed', signature: failedSig });
 
@@ -260,10 +262,8 @@ async function main() {
   };
   for (const s of steps) if (!s.result) s.result = reasonFor(s.signature);
 
-  // ----- cross-cluster and duplicate checks on the same real transactions -----
-  const sigs = (await conn.getSignaturesForAddress(reference, { limit: 100 }, 'confirmed')).map((s) => s.signature);
-  const parsed = await conn.getParsedTransactions(sigs, { commitment: 'confirmed', maxSupportedTransactionVersion: 0 });
-  const observed = parsed.filter((p) => p !== null).map((p) => normalizeParsedTx(p as unknown as ParsedTxLike, genesis));
+  // ----- cross-cluster and duplicate checks on the same real transactions (as read above; no second fetch) -----
+  const observed = v.observed;
   const asMainnet = verifyContributions({ ...spec, cluster: 'mainnet' }, observed);
   const dup = verifyContributions(spec, [...observed, ...observed]);
 

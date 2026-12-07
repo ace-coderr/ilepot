@@ -89,7 +89,10 @@ export async function withRateLimitRetry<T>(call: () => Promise<T>, waits: reado
  * RPC lists but cannot return yet is reported in `notFound`, never counted and
  * never called failed.
  */
-export async function verifyPot(spec: PotSpec): Promise<Verification & { checked: number; notFound: string[] }> {
+/** The verifier's result, plus the transactions it read (so callers never need to fetch them again). */
+export type PotVerification = Verification & { checked: number; notFound: string[]; observed: ObservedTx[] };
+
+export async function verifyPot(spec: PotSpec): Promise<PotVerification> {
   const conn = connectionFor(spec.cluster);
   const genesis = await checkCluster(spec.cluster);
   const sigs = await withRateLimitRetry(() =>
@@ -104,7 +107,7 @@ export async function verifyPot(spec: PotSpec): Promise<Verification & { checked
     if (p) observed.push(normalizeParsedTx(p as unknown as ParsedTxLike, genesis));
     else notFound.push(signature);
   }
-  return { ...verifyContributions(spec, observed), checked: observed.length, notFound };
+  return { ...verifyContributions(spec, observed), checked: observed.length, notFound, observed };
 }
 
 export interface Holding {
