@@ -53,6 +53,19 @@ jobs:
           tar -xzf gitleaks.tar.gz gitleaks
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
+      - name: Scanner self-test (a generated fake key must be caught)
+        run: |
+          canary="$RUNNER_TEMP/canary"
+          mkdir -p "$canary"
+          echo "const k = 'CG-$(head -c 64 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)';" > "$canary/leak.js"
+          if gitleaks dir --config .gitleaks.toml --redact --no-banner --exit-code 1 "$canary" > /dev/null 2>&1; then
+            echo "gitleaks did NOT detect the canary key"; exit 1
+          fi
+          if npx tsx scripts/scan-secrets.ts "$canary" > /dev/null 2>&1; then
+            echo "scan-secrets did NOT detect the canary key"; exit 1
+          fi
+          echo "Both scanners detect a CoinGecko-style key."
+
       - name: gitleaks (full git history)
         run: gitleaks git --config .gitleaks.toml --redact --no-banner --exit-code 1 .
 
