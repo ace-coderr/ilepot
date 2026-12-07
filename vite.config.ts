@@ -56,5 +56,22 @@ function snapshotData(): Plugin {
 export default defineConfig({
   base: '/ilepot/',
   plugins: [react(), snapshotData()],
-  build: { sourcemap: false },
+  build: {
+    sourcemap: false,
+    rolldownOptions: {
+      output: {
+        // Long-lived vendor chunks: they change only when dependencies do, so
+        // repeat visits re-download just the small app chunk. Route pages and
+        // heavy visuals are lazy-loaded separately.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 30 },
+            { name: 'router', test: /node_modules[\\/]react-router[\\/]/, priority: 20 },
+            { name: 'motion', test: /node_modules[\\/](motion|motion-dom|motion-utils|framer-motion)[\\/]/, priority: 20 },
+            { name: 'zod', test: /node_modules[\\/]zod[\\/]/, priority: 20 },
+          ],
+        },
+      },
+    },
+  },
 });
