@@ -15,8 +15,8 @@ import '../../styles/solana.css';
 
 type VerState =
   | { s: 'idle' }
-  | { s: 'loading'; prev: (Verification & { checked: number; potBalance: bigint | null; at: number }) | null }
-  | { s: 'ok'; v: Verification & { checked: number; potBalance: bigint | null; at: number } }
+  | { s: 'loading'; prev: (Verification & { checked: number; notFound: string[]; potBalance: bigint | null; at: number }) | null }
+  | { s: 'ok'; v: Verification & { checked: number; notFound: string[]; potBalance: bigint | null; at: number } }
   | { s: 'error'; message: string };
 
 function AddressSetup({ pot }: { pot: Pot }) {
@@ -229,6 +229,9 @@ export function PotCard({ pot }: { pot: Pot }) {
               <dt>Transactions checked</dt>
               <dd>
                 {data.checked}, {new Date(data.at).toLocaleTimeString('en-GB')}
+                {data.notFound.length > 0
+                  ? ` · ${data.notFound.length} listed but not returned by the RPC yet (not counted; re-verify)`
+                  : ''}
               </dd>
             </>
           )}

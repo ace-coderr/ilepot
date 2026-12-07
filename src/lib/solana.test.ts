@@ -25,7 +25,7 @@ import type { SavedPlan } from './bill';
 import { instalmentInstructions } from '../solana/tx';
 import { MEMO_PROGRAM_ID, TOKEN_PROGRAM_ID, associatedTokenAddress, transferCheckedIx } from '../solana/token';
 import { normalizeParsedTx, type ParsedTxLike } from '../solana/normalize';
-import { pickVerified, rpcFailure } from '../solana/rpc';
+import { isRateLimited, pickVerified, rpcFailure, withRateLimitRetry } from '../solana/rpc';
 
 const addr = () => Keypair.generate().publicKey.toBase58();
 
@@ -160,6 +160,24 @@ describe('RPC failure messages', () => {
     expect(rpcFailure('403 : {"jsonrpc":"2.0","error":{"code": 403, "message":"Access forbidden"}}')).toBe('HTTP 403: it refuses requests from web pages');
     expect(rpcFailure('429 Too Many Requests')).toBe('HTTP 429: rate-limited');
     expect(rpcFailure('TypeError: Failed to fetch')).toBe('network error or blocked by the browser');
+  });
+});
+
+describe('rate-limit retry', () => {
+  it('recognises the public RPC rate-limit answers', () => {
+    expect(isRateLimited('failed to get transactions: Too many requests for a specific RPC call')).toBe(true);
+    expect(isRateLimited('429 Too Many Requests')).toBe(true);
+    expect(isRateLimited('403 Access forbidden')).toBe(false);
+  });
+  it('retries only rate limits, then succeeds or gives up', async () => {
+    let calls = 0;
+    const flaky = () => (++calls < 3 ? Promise.reject(new Error('Too many requests for a specific RPC call')) : Promise.resolve('ok'));
+    await expect(withRateLimitRetry(flaky, [0, 0, 0])).resolves.toBe('ok');
+    expect(calls).toBe(3);
+    let other = 0;
+    await expect(withRateLimitRetry(() => (other++, Promise.reject(new Error('403 forbidden'))), [0, 0])).rejects.toThrow('403');
+    expect(other).toBe(1); // not retried
+    await expect(withRateLimitRetry(() => Promise.reject(new Error('429')), [0, 0])).rejects.toThrow('429'); // gives up
   });
 });
 

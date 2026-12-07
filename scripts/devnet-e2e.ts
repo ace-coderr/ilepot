@@ -107,16 +107,30 @@ async function waitForFunds(conn: Connection, who: PublicKey, seconds: number): 
 }
 
 async function send(conn: Connection, tx: Transaction, signers: Keypair[], opts: { skipPreflight?: boolean } = {}) {
-  return sendAndConfirmTransaction(conn, tx, signers, { commitment: 'confirmed', skipPreflight: opts.skipPreflight });
+  const sig = await sendAndConfirmTransaction(conn, tx, signers, { commitment: 'confirmed', skipPreflight: opts.skipPreflight });
+  // Printed as soon as it lands, so a later crash still leaves a record of what is on-chain.
+  console.log(`sent ${sig}`);
+  return sig;
 }
 
+/**
+ * Verifies until the expected number of transactions is visible. Rate limits
+ * and network errors are waited out (for about 4 minutes), never fatal: by
+ * now the transactions are on-chain and the payer key exists only here.
+ */
 async function verifyUntil(spec: PotSpec, expectCount: number): Promise<Verification & { checked: number }> {
-  for (let i = 0; i < 12; i++) {
-    const v = await verifyPot(spec);
-    if (v.checked >= expectCount) return v;
-    await sleep(2500);
+  let last: (Verification & { checked: number }) | null = null;
+  for (let i = 0; i < 24; i++) {
+    try {
+      last = await verifyPot(spec);
+      if (last.checked >= expectCount) return last;
+    } catch (e) {
+      console.log(`verify attempt ${i + 1} failed (${(e as Error).message.slice(0, 100)}); retrying…`);
+    }
+    await sleep(10_000);
   }
-  return verifyPot(spec);
+  if (last) return last;
+  throw new Error('could not read the transactions back from the devnet RPC for about 4 minutes');
 }
 
 async function main() {

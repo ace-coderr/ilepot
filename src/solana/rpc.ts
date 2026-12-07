@@ -61,23 +61,50 @@ export async function checkCluster(cluster: ClusterId): Promise<string> {
  * Funded progress from the chain: every signature that touched the pot's
  * reference key, fetched and run through the verifier. Nothing local counts.
  */
-export async function verifyPot(spec: PotSpec): Promise<Verification & { checked: number }> {
+/** True for an RPC rate-limit answer (HTTP 429 or the "Too many requests" JSON-RPC error). */
+export function isRateLimited(message: string): boolean {
+  return /\b429\b|too many requests/i.test(message);
+}
+
+/**
+ * Runs an RPC call, retrying only when the public RPC rate-limits it, with
+ * exponential backoff (1 s, 2 s, 4 s, 8 s, 16 s). Any other error is thrown at once.
+ */
+export async function withRateLimitRetry<T>(call: () => Promise<T>, waits: readonly number[] = [1000, 2000, 4000, 8000, 16000]): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await call();
+    } catch (e) {
+      const wait = waits[attempt];
+      if (wait === undefined || !isRateLimited((e as Error).message)) throw e;
+      await new Promise((r) => setTimeout(r, wait));
+    }
+  }
+}
+
+/**
+ * Funded progress from the chain: every signature that touched the pot's
+ * reference key, fetched one at a time (the public RPC rate-limits batched
+ * fetches) and run through the verifier. Nothing local counts. A signature the
+ * RPC lists but cannot return yet is reported in `notFound`, never counted and
+ * never called failed.
+ */
+export async function verifyPot(spec: PotSpec): Promise<Verification & { checked: number; notFound: string[] }> {
   const conn = connectionFor(spec.cluster);
   const genesis = await checkCluster(spec.cluster);
-  const sigs = await withTimeout(conn.getSignaturesForAddress(new PublicKey(spec.reference), { limit: 1000 }, 'confirmed'), 20_000);
+  const sigs = await withRateLimitRetry(() =>
+    withTimeout(conn.getSignaturesForAddress(new PublicKey(spec.reference), { limit: 1000 }, 'confirmed'), 20_000),
+  );
   const observed: ObservedTx[] = [];
-  for (let i = 0; i < sigs.length; i += 50) {
-    const batch = sigs.slice(i, i + 50).map((s) => s.signature);
-    const parsed = await withTimeout(
-      conn.getParsedTransactions(batch, { commitment: 'confirmed', maxSupportedTransactionVersion: 0 }),
-      30_000,
+  const notFound: string[] = [];
+  for (const { signature } of sigs) {
+    const p: ParsedTransactionWithMeta | null = await withRateLimitRetry(() =>
+      withTimeout(conn.getParsedTransaction(signature, { commitment: 'confirmed', maxSupportedTransactionVersion: 0 }), 20_000),
     );
-    parsed.forEach((p: ParsedTransactionWithMeta | null, k) => {
-      if (p) observed.push(normalizeParsedTx(p as unknown as ParsedTxLike, genesis));
-      else observed.push({ signature: batch[k]!, genesisHash: genesis, slot: 0, blockTime: null, ok: false, errorText: 'not found', accountKeys: [], memos: [], transfers: [] });
-    });
+    if (p) observed.push(normalizeParsedTx(p as unknown as ParsedTxLike, genesis));
+    else notFound.push(signature);
   }
-  return { ...verifyContributions(spec, observed), checked: observed.length };
+  return { ...verifyContributions(spec, observed), checked: observed.length, notFound };
 }
 
 export interface Holding {
@@ -132,9 +159,9 @@ export async function verifiedHoldings(
   await checkCluster(cluster);
   const pk = new PublicKey(owner);
   const [sol, classic, t22] = await Promise.all([
-    withTimeout(conn.getBalance(pk, 'confirmed'), 15_000),
-    withTimeout(conn.getParsedTokenAccountsByOwner(pk, { programId: TOKEN_PROGRAM_ID }, 'confirmed'), 20_000),
-    withTimeout(conn.getParsedTokenAccountsByOwner(pk, { programId: TOKEN_2022_PROGRAM_ID }, 'confirmed'), 20_000),
+    withRateLimitRetry(() => withTimeout(conn.getBalance(pk, 'confirmed'), 15_000)),
+    withRateLimitRetry(() => withTimeout(conn.getParsedTokenAccountsByOwner(pk, { programId: TOKEN_PROGRAM_ID }, 'confirmed'), 20_000)),
+    withRateLimitRetry(() => withTimeout(conn.getParsedTokenAccountsByOwner(pk, { programId: TOKEN_2022_PROGRAM_ID }, 'confirmed'), 20_000)),
   ]);
   const { tokens, ignored } = pickVerified([...classic.value, ...t22.value].map((a) => a.account.data), verifiedMints);
   return { sol: BigInt(sol), tokens, ignored };
