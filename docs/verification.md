@@ -1,6 +1,6 @@
 # CoinGecko API verification
 
-Generated 2026-12-07T10:12:14.848Z by `npm run verify:cg` against `https://pro-api.coingecko.com/api/v3`.
+Generated 2026-12-07T10:19:57.785Z by `npm run verify:cg` against `https://pro-api.coingecko.com/api/v3`.
 The API key is read from `COINGECKO_API_KEY` and never written here.
 
 Data by [CoinGecko API](https://www.coingecko.com/en/api).
@@ -15,14 +15,16 @@ Data by [CoinGecko API](https://www.coingecko.com/en/api).
 Requested from 2013-01-01 to 2026-12-07. “Single call” requests the whole range at once;
 “chunked” requests consecutive 365-day ranges and merges them. If both agree, one call is enough.
 
-| Coin id | Earliest daily point | Latest daily point | Daily points (single call) | Daily points (chunked) | Single-call raw points | One call enough? |
-|---|---|---|---|---|---|---|
-| `usd-coin` | 2018-10-04 | 2026-12-07 | 2987 | 2334 (14 calls) | 2987 | **no, chunk** |
-| `pax-gold` | 2019-09-15 | 2026-12-07 | 2641 | 2245 (14 calls) | 2641 | **no, chunk** |
-| `tether-gold` | 2020-01-25 | 2026-12-07 | 2509 | 2245 (14 calls) | 2509 | **no, chunk** |
-| `solana` | 2020-04-10 | 2026-12-07 | 2433 | 2245 (14 calls) | 2433 | **no, chunk** |
+| Coin id | Single call: earliest | Single call: daily points | Single call: gaps > 3 days | Chunked: earliest | Chunked: daily points (calls) | Chunked: gaps > 3 days | Latest |
+|---|---|---|---|---|---|---|---|
+| `usd-coin` | 2018-10-04 | 2987 | 0 | 2018-10-04 | 2334 (14) | 1 | 2026-12-07 |
+| `pax-gold` | 2019-09-15 | 2641 | 0 | 2020-10-15 | 2245 (14) | 0 | 2026-12-07 |
+| `tether-gold` | 2020-01-25 | 2509 | 0 | 2020-10-15 | 2245 (14) | 0 | 2026-12-07 |
+| `solana` | 2020-04-10 | 2433 | 0 | 2020-10-15 | 2245 (14) | 0 | 2026-12-07 |
 
-**Finding:** at least one asset needs chunking; the snapshot must chunk (set `HISTORY_CHUNK_DAYS`).
+- `usd-coin` chunked gaps: 2018-12-31 → 2020-10-15
+
+**Finding:** one call returns the full, gap-free daily range for every asset and includes every day the chunked fetch returns. Chunking is not needed; the snapshot uses one call per asset (`HISTORY_CHUNK_DAYS = null`).
 
 ## c. Solana mints from CoinGecko platform data
 
@@ -49,7 +51,7 @@ Gold coins in the category with **no** Solana address on CoinGecko: `bingold`, `
 Same-symbol tokens on Solana (GeckoTerminal pool search), showing why mints must come from CoinGecko ids:
 
 - “PAXG”: 20 pools, 9 distinct base mints, 7 not CoinGecko-verified gold mints.
-- “XAUT”: 20 pools, 10 distinct base mints, 8 not CoinGecko-verified gold mints.
+- “XAUT”: 20 pools, 11 distinct base mints, 9 not CoinGecko-verified gold mints.
 - “XAUt0”: 20 pools, 4 distinct base mints, 2 not CoinGecko-verified gold mints.
 
 ## d. Pool depth on Solana (quote side)
@@ -62,11 +64,11 @@ and `/onchain/networks/solana/tokens/{mint}?include=top_pools&include_compositio
 - `/tokens/{mint}/pools` with `include=top_pools&include_composition=true`: 7 pools, composition fields present: **no**.
 - `/tokens/{mint}?include=top_pools&include_composition=true`: 3 top pools included, composition present: **yes**.
 - Used by the snapshot: pool list from `/tokens/{mint}/pools` + composition from `/pools/multi/{addresses}?include_composition=true` (7 pools, 0 without composition).
-- Headline `reserve_in_usd` total: **$1,949,891**. USDC-side sell depth: **$1,311,055**.
+- Headline `reserve_in_usd` total: **$1,950,201**. USDC-side sell depth: **$1,311,264**.
 
 | Pool | DEX | Concentrated | reserve_in_usd (headline) | Counter token | Counter balance | Counter-side USD | Counts as USDC depth |
 |---|---|---|---|---|---|---|---|
-| DGLD / USDC | hadron | unknown | $1,944,834 | USDC | 1,312,268.4752 | $1,310,104 | $1,310,104 |
+| DGLD / USDC | hadron | unknown | $1,945,144 | USDC | 1,312,268.4752 | $1,310,313 | $1,310,313 |
 | DGLD / USDC | hadron | unknown | $2,531 | USDC | 939.5485 | $951 | $951 |
 | DGLD / USDC | hadron | unknown | $476 | USDC | 0.0001 | $0 | $0 |
 | DGLD / PAXG | hadron | unknown | $769 | PAXG | 0.0954 | $381 | no |
@@ -104,20 +106,20 @@ and `/onchain/networks/solana/tokens/{mint}?include=top_pools&include_compositio
 - `/tokens/{mint}/pools` with `include=top_pools&include_composition=true`: 20 pools, composition fields present: **no**.
 - `/tokens/{mint}?include=top_pools&include_composition=true`: 3 top pools included, composition present: **yes**.
 - Used by the snapshot: pool list from `/tokens/{mint}/pools` + composition from `/pools/multi/{addresses}?include_composition=true` (20 pools, 0 without composition).
-- Headline `reserve_in_usd` total: **$339,135**. USDC-side sell depth: **$43,795**.
+- Headline `reserve_in_usd` total: **$344,333**. USDC-side sell depth: **$42,658**.
 
 | Pool | DEX | Concentrated | reserve_in_usd (headline) | Counter token | Counter balance | Counter-side USD | Counts as USDC depth |
 |---|---|---|---|---|---|---|---|
-| PAXG / USDC | zerofi | unknown | $103,463 | USDC | 42,640.9581 | $42,648 | $42,648 |
-| PAXG / USDC | raydium-clmm | true | $4,834 | USDC | 813.9679 | $814 | $814 |
+| PAXG / USDC | zerofi | unknown | $103,489 | USDC | 41,498.062 | $41,507 | $41,507 |
+| PAXG / USDC | raydium-clmm | true | $4,835 | USDC | 817.6442 | $819 | $819 |
 | PAXG / USDC | orca | true | $1,684 | USDC | 325.2997 | $333 | $333 |
-| PAXG / XAUt0 | orca | true | $105,367 | XAUt0 | 10.6285 | $39,867 | no |
-| PAXG / GLDx | orca | true | $41,312 | GLDx | 12.7739 | $4,416 | no |
+| PAXG / XAUt0 | orca | true | $106,262 | XAUt0 | 11.2938 | $42,408 | no |
+| PAXG / GLDx | orca | true | $41,372 | GLDx | 14.3585 | $4,971 | no |
 | PAXG / XAUt0 | orca | true | $21,278 | XAUt0 | 0.435 | $1,637 | no |
 | PAXG / VNXAU | orca | true | $19,023 | VNXAU | 69.8007 | $9,068 | no |
 | PAXG / GLDx | orca | true | $15,930 | GLDx | 1.3064 | $7,399 | no |
+| PAXG / GLDx | orca | true | $10,583 | GLDx | 8.2164 | $2,846 | no |
 | PAXG / XAUt0 | raydium-clmm | true | $7,100 | XAUt0 | 0.8701 | $3,292 | no |
-| PAXG / GLDx | orca | true | $6,367 | GLDx | 5.0746 | $1,756 | no |
 
 (10 more pools in data/live/pools.json)
 
@@ -126,19 +128,19 @@ and `/onchain/networks/solana/tokens/{mint}?include=top_pools&include_compositio
 - `/tokens/{mint}/pools` with `include=top_pools&include_composition=true`: 20 pools, composition fields present: **no**.
 - `/tokens/{mint}?include=top_pools&include_composition=true`: 3 top pools included, composition present: **yes**.
 - Used by the snapshot: pool list from `/tokens/{mint}/pools` + composition from `/pools/multi/{addresses}?include_composition=true` (20 pools, 0 without composition).
-- Headline `reserve_in_usd` total: **$1,544,874**. USDC-side sell depth: **$6,501**.
+- Headline `reserve_in_usd` total: **$1,546,623**. USDC-side sell depth: **$6,516**.
 
 | Pool | DEX | Concentrated | reserve_in_usd (headline) | Counter token | Counter balance | Counter-side USD | Counts as USDC depth |
 |---|---|---|---|---|---|---|---|
-| XAUt0 / USDC | orca | true | $16,778 | USDC | 6,340.2528 | $6,369 | $6,369 |
-| XAUt0 / USDC | meteora | true | $6,317 | USDC | 132.6699 | $132 | $132 |
+| XAUt0 / USDC | orca | true | $16,740 | USDC | 6,375.3904 | $6,384 | $6,384 |
+| XAUt0 / USDC | meteora | true | $6,330 | USDC | 132.6699 | $133 | $133 |
 | XAUt0 / GLDx | raydium-clmm | true | $436,481 | GLDx | 147.3073 | $51,256 | no |
-| XAUt0 / USDT | byreal | true | $328,804 | USDT | 21,304.1285 | $21,177 | no |
-| XAUt0 / USDT | byreal | true | $181,521 | USDT | 15,622.1611 | $15,588 | no |
-| XAUt0 / USDT | meteora | true | $158,627 | USDT | 78,411.9809 | $78,850 | no |
-| XAUt0 / USDT | meteora-dlmm-pro | true | $157,008 | USDT | 79,771.6718 | $79,745 | no |
-| PAXG / XAUt0 | orca | true | $105,367 | PAXG | 17.476 | $65,500 | no |
-| GOLD / XAUt0 | meteora | true | $58,233 | GOLD | 4.0895 | $15,448 | no |
+| XAUt0 / USDT | byreal | true | $329,690 | USDT | 21,304.1285 | $21,234 | no |
+| XAUt0 / USDT | byreal | true | $181,551 | USDT | 15,703.3804 | $15,711 | no |
+| XAUt0 / USDT | meteora | true | $158,046 | USDT | 78,834.1915 | $78,969 | no |
+| XAUt0 / USDT | meteora-dlmm-pro | true | $157,482 | USDT | 80,200.6804 | $80,371 | no |
+| PAXG / XAUt0 | orca | true | $106,262 | PAXG | 17.0482 | $63,854 | no |
+| GOLD / XAUt0 | meteora | true | $58,341 | GOLD | 4.0815 | $15,440 | no |
 | XAUt0 / GLDx | raydium-clmm | true | $40,333 | GLDx | 51.467 | $18,531 | no |
 
 (10 more pools in data/live/pools.json)
@@ -148,15 +150,15 @@ and `/onchain/networks/solana/tokens/{mint}?include=top_pools&include_compositio
 - `/tokens/{mint}/pools` with `include=top_pools&include_composition=true`: 20 pools, composition fields present: **no**.
 - `/tokens/{mint}?include=top_pools&include_composition=true`: 3 top pools included, composition present: **yes**.
 - Used by the snapshot: pool list from `/tokens/{mint}/pools` + composition from `/pools/multi/{addresses}?include_composition=true` (20 pools, 0 without composition).
-- Headline `reserve_in_usd` total: **$14,943,007**. USDC-side sell depth: **$167,939**.
+- Headline `reserve_in_usd` total: **$14,943,643**. USDC-side sell depth: **$168,030**.
 
 | Pool | DEX | Concentrated | reserve_in_usd (headline) | Counter token | Counter balance | Counter-side USD | Counts as USDC depth |
 |---|---|---|---|---|---|---|---|
 | VNXAU / USDC 0.05% | raydium-clmm | true | $126,409 | USDC | 103,522.651 | $126,391 | $126,391 |
-| VNXAU / USDC | raydium-clmm | true | $227,052 | USDC | 41,583.5056 | $41,547 | $41,547 |
+| VNXAU / USDC | raydium-clmm | true | $227,498 | USDC | 41,583.5788 | $41,639 | $41,639 |
 | VNXAU / SOLOMON | orca | true | $14,354,701 | SOLOMON | 11,111 | $14,354,701 | no |
 | VNXAU / VCHF | raydium-clmm | true | $98,080 | VCHF | 49,269.687 | $57,675 | no |
-| VNXAU / VCHF | orca | true | $73,208 | VCHF | 32,694.6158 | $38,307 | no |
+| VNXAU / VCHF | orca | true | $73,399 | VCHF | 32,694.6158 | $38,406 | no |
 | PAXG / VNXAU | orca | true | $19,023 | PAXG | 2.5147 | $9,955 | no |
 | VNXAU / SOL | orca | true | $18,967 | SOL | 147.2539 | $18,890 | no |
 | VNXAU / XAUt0 | orca | true | $13,867 | XAUt0 | 2.1867 | $8,230 | no |
@@ -170,18 +172,18 @@ and `/onchain/networks/solana/tokens/{mint}?include=top_pools&include_compositio
 - `/tokens/{mint}/pools` with `include=top_pools&include_composition=true`: 20 pools, composition fields present: **no**.
 - `/tokens/{mint}?include=top_pools&include_composition=true`: 3 top pools included, composition present: **yes**.
 - Used by the snapshot: pool list from `/tokens/{mint}/pools` + composition from `/pools/multi/{addresses}?include_composition=true` (20 pools, 0 without composition).
-- Headline `reserve_in_usd` total: **$11,749,713,681**. USDC-side sell depth: **$10,752,708**.
+- Headline `reserve_in_usd` total: **$11,750,984,955**. USDC-side sell depth: **$10,728,651**.
 
 | Pool | DEX | Concentrated | reserve_in_usd (headline) | Counter token | Counter balance | Counter-side USD | Counts as USDC depth |
 |---|---|---|---|---|---|---|---|
-| SOL / USDC | raydium | false | $9,914,503 | USDC | 4,957,485.2965 | $4,957,319 | $4,957,319 |
-| SOL / USDC | orca | true | $14,755,210 | USDC | 3,049,645.3604 | $3,056,937 | $3,056,937 |
-| SOL / USDC | meteora | true | $3,602,651 | USDC | 1,770,198.7655 | $1,772,992 | $1,772,992 |
-| SOL / USDC | raydium-clmm | true | $4,897,154 | USDC | 962,974.8147 | $965,461 | $965,461 |
-| MONERO / SOL | raydium-clmm | true | $1,994,585,724 | MONERO | 6,469,718.7157 | $1,994,397,303 | no |
+| SOL / USDC | raydium | false | $9,910,479 | USDC | 4,955,698.5675 | $4,954,780 | $4,954,780 |
+| SOL / USDC | orca | true | $14,727,983 | USDC | 3,037,720.0792 | $3,041,180 | $3,041,180 |
+| SOL / USDC | meteora | true | $3,599,832 | USDC | 1,766,741.0851 | $1,769,174 | $1,769,174 |
+| SOL / USDC | raydium-clmm | true | $4,891,954 | USDC | 961,466.3519 | $963,517 | $963,517 |
+| MONERO / SOL | raydium-clmm | true | $1,997,600,238 | MONERO | 6,469,718.7229 | $1,997,411,553 | no |
 | MONERO / SOL | raydium-clmm | true | $1,990,634,491 | MONERO | 6,469,710.7076 | $1,990,446,138 | no |
 | MONERO / SOL | raydium-clmm | true | $1,934,548,230 | MONERO | 6,470,324.1262 | $1,934,548,230 | no |
-| MONERO / SOL | raydium-clmm | true | $1,831,668,508 | MONERO | 6,469,640.0176 | $1,831,473,679 | no |
+| MONERO / SOL | raydium-clmm | true | $1,830,122,300 | MONERO | 6,469,640.0176 | $1,829,927,636 | no |
 | Blip / SOL | raydium-clmm | true | $1,318,820,502 | Blip | 99,970,020,303.6625 | $1,318,820,501 | no |
 | MONERO / SOL | raydium-clmm | true | $1,192,945,625 | MONERO | 3,500,326.1025 | $1,192,945,625 | no |
 
@@ -192,27 +194,27 @@ and `/onchain/networks/solana/tokens/{mint}?include=top_pools&include_compositio
 - `/tokens/{mint}/pools` with `include=top_pools&include_composition=true`: 20 pools, composition fields present: **no**.
 - `/tokens/{mint}?include=top_pools&include_composition=true`: 3 top pools included, composition present: **yes**.
 - Used by the snapshot: pool list from `/tokens/{mint}/pools` + composition from `/pools/multi/{addresses}?include_composition=true` (20 pools, 0 without composition).
-- Headline `reserve_in_usd` total: **$45,477,956,413**. USDC-side sell depth: **$0**.
+- Headline `reserve_in_usd` total: **$45,470,660,159**. USDC-side sell depth: **$0**.
 
 | Pool | DEX | Concentrated | reserve_in_usd (headline) | Counter token | Counter balance | Counter-side USD | Counts as USDC depth |
 |---|---|---|---|---|---|---|---|
-| MONERO / USDC | raydium-clmm | true | $5,944,309,511 | MONERO | 20,999,302.994 | $5,944,302,392 | no |
+| MONERO / USDC | raydium-clmm | true | $5,939,291,607 | MONERO | 20,999,302.994 | $5,939,284,494 | no |
 | TAO / USDC | raydium-clmm | true | $5,105,984,496 | TAO | 20,998,995.4423 | $5,105,984,477 | no |
 | TAO / USDC | raydium-clmm | true | $4,556,494,087 | TAO | 20,998,998.0549 | $4,556,494,069 | no |
-| QNT / USDC | raydium-clmm | true | $4,344,395,688 | QNT | 20,998,662.1538 | $4,344,395,656 | no |
-| MRVLX / USDC | raydium-clmm | true | $4,232,200,987 | MRVLX | 20,999,108.9575 | $4,232,200,970 | no |
+| QNT / USDC | raydium-clmm | true | $4,347,086,349 | QNT | 20,998,662.1538 | $4,347,086,317 | no |
+| MRVLX / USDC | raydium-clmm | true | $4,232,391,535 | MRVLX | 20,999,108.9575 | $4,232,391,518 | no |
 | LTCCOIN / USDC | raydium-clmm | true | $3,378,735,967 | LTCCOIN | 99,949,695.3548 | $3,378,725,612 | no |
-| BTW / USDC | raydium-clmm | true | $2,252,551,988 | BTW | 999,906,665.2306 | $2,252,543,953 | no |
+| BTW / USDC | raydium-clmm | true | $2,253,240,737 | BTW | 999,906,665.2306 | $2,253,232,700 | no |
 | MINIMAX / USDC | raydium-clmm | true | $2,220,281,271 | MINIMAX | 99,499,542.8956 | $2,220,271,115 | no |
 | MINIMAXB / USDC | raydium-clmm | true | $2,216,966,432 | MINIMAXB | 99,499,544.5016 | $2,216,956,224 | no |
-| Solana / USDC | raydium-clmm | true | $1,563,679,575 | Solana | 20,997,765.6077 | $1,563,671,487 | no |
+| Solana / USDC | raydium-clmm | true | $1,564,615,887 | Solana | 20,997,765.6077 | $1,564,607,794 | no |
 
 (10 more pools in data/live/pools.json)
 
 ## e. Keyless Jupiter quote from Node
 
-- `https://lite-api.jup.ag/swap/v1/quote` (no key): HTTP 200, quote returned (1 SOL → 62.63 USDC, priceImpactPct 0)
-- `https://api.jup.ag/swap/v1/quote` (no key): HTTP 200, quote returned (1 SOL → 62.63 USDC, priceImpactPct 0)
+- `https://lite-api.jup.ag/swap/v1/quote` (no key): HTTP 200, quote returned (1 SOL → 62.65 USDC, priceImpactPct 0)
+- `https://api.jup.ag/swap/v1/quote` (no key): HTTP 200, quote returned (1 SOL → 62.65 USDC, priceImpactPct 0)
 
 **Keyless Jupiter quote reachable from Node: YES.**
 Sell depth in the engine still uses CoinGecko pool reserves (labelled as an estimate). A live Jupiter quote can be added later as a cross-check; it is not wired in yet.
