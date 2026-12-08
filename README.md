@@ -24,7 +24,7 @@ Entry for **Long Tail (Superteam Earn × CoinGecko API)**, Trading & Financial M
 | Planner interface (`src/app`, `src/pages`, `src/components`, `src/visuals`, `src/lib`) | Built, tested, audited ([docs/audit.md](docs/audit.md) §7) |
 | Solana layer (`src/solana`, `src/lib/verify.ts`, `src/lib/pot.ts`): Wallet Standard connect, verified balances, devnet pots, Solana Pay, on-chain verification, live exit quotes | Built, unit-tested, browser-tested, audited ([docs/audit.md](docs/audit.md) §9). Devnet funding only; mainnet is read-only and mainnet funding is off |
 | Devnet end-to-end proof (`npm run devnet:e2e`) | Passed on 7 Dec 2026: seven real devnet transactions, each accepted or rejected as expected ([docs/devnet-proof.md](docs/devnet-proof.md)) |
-| Browser checks (`npm run check:ui`): both motion tiers, keyboard focus, AA contrast, console, 404s, overflow, wallet paths | Run in CI on every push ([docs/audit.md](docs/audit.md) §10) |
+| Browser checks (`npm run check:ui`): both motion tiers, keyboard focus, AA contrast, console, 404s, overflow, wallet paths, and the exit hub (detail cards, hidden table, six widths, numbers traced to a changed snapshot) | Run in CI on every push ([docs/audit.md](docs/audit.md) §10, §11) |
 
 ## Setup
 
@@ -71,7 +71,7 @@ and it never ships to the browser: the site is static and reads only pre-built J
 | `npm run audit:spotcheck` | Recomputes 5 backtest windows from CoinGecko's separate `/coins/{id}/history` endpoint and writes them into [docs/audit.md](docs/audit.md) |
 | `npm run scan:secrets -- dist` | Fails if any tracked file or the built bundle contains a CoinGecko-key-like token, a Solana private key or a keyed RPC URL |
 | `npm run devnet:e2e` | Sends real devnet instalments (correct and deliberately wrong) with throwaway in-memory keys, verifies them from the chain and writes `docs/devnet-proof.md` (written only by a successful run) |
-| `npm run check:ui` | Browser checks on the built site with a local Chrome (see [docs/audit.md](docs/audit.md) §10); `npx tsx scripts/ui-check.ts shots <dir>` saves screenshots of every page at six widths and four states |
+| `npm run check:ui` | Browser checks on the built site with a local Chrome (see [docs/audit.md](docs/audit.md) §10); `npx tsx scripts/ui-check.ts shots <dir>` saves screenshots of every page at six widths and four states; `npx tsx scripts/ui-check.ts hub` runs the hub checks alone |
 | `npm run size` | First-download size of the landing page from `dist/` |
 | `npm run icons` | Regenerates the favicon set and the social card in `public/` from the pot mark (needs a local Chrome) |
 | `npm run typecheck`, `npm test`, `npm run build` | The usual |
@@ -114,7 +114,7 @@ backend and no account.
 
 | Page | What it does |
 |---|---|
-| Landing | A live example-bill dashboard (the real engine on the real snapshot: change amount, months, asset), stats computed from the data, the exit-liquidity hub, and a methods and risks FAQ |
+| Landing | A live example-bill dashboard (the real engine on the real snapshot: change amount, months, asset), stats computed from the data, the exit-liquidity hub (USDC-side depth per mint on a log scale, with a detail card per token that links to the Exit page), and a methods and risks FAQ |
 | Bill | Amount, due date and yearly increase, with validation; saved in this browser only |
 | History Lab | The backtest: cover rate gauge, worst shortfall, p10, median, independent years, the float regime split, outcome bars and the NGN price line. Starts Nov 2020 by default; a switch adds single-source data with a warning |
 | Plan | The 90% cover solver for naira cash, USDC, tokenized gold and SOL. Gold is chosen by USDC-side depth, and issuer-managed depth (DGLD) is flagged. Plans can be saved; USDC and SOL plans can be saved as a pot. A "you hold" line shows the connected wallet's verified balances |
