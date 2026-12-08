@@ -37,6 +37,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: MCP server (build; tool, parity and stdio protocol tests on the committed fixture snapshot)
+        run: npm run mcp:build && npm run mcp:test
+
       - name: Fetch the public live snapshot (no key; the deployed site's own JSON)
         run: npm run fetch:live
 
@@ -46,8 +49,8 @@ jobs:
       - name: Browser checks (motion tiers, keyboard focus, contrast, console, 404s, overflow, wallet paths)
         run: npm run check:ui
 
-      - name: Secret scan (repo files + built bundle)
-        run: npm run scan:secrets -- dist
+      - name: Secret scan (repo files + built bundle + built MCP server)
+        run: npm run scan:secrets -- dist mcp/dist
 
       - name: Install gitleaks
         run: |
@@ -77,3 +80,6 @@ jobs:
 
       - name: gitleaks (built bundle)
         run: gitleaks dir --config .gitleaks.toml --redact --no-banner --exit-code 1 dist
+
+      - name: gitleaks (built MCP server)
+        run: gitleaks dir --config .gitleaks.toml --redact --no-banner --exit-code 1 mcp/dist

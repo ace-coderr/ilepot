@@ -1,0 +1,2496 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-07T10:21:51.342Z",
+  "source": {
+    "provider": "CoinGecko API",
+    "endpoints": [
+      "/onchain/networks/solana/tokens/{mint}/pools",
+      "/onchain/networks/solana/pools/multi/{addresses}?include_composition=true"
+    ],
+    "note": "usdcSellDepthUsd sums the USDC side only. reserveUsd is headline (both sides) and can be one-sided."
+  },
+  "attribution": {
+    "text": "Data by CoinGecko API",
+    "url": "https://www.coingecko.com/en/api"
+  },
+  "kind": "pools",
+  "tokens": [
+    {
+      "coinId": "gold-token-sa-dgld-tokenized-gold",
+      "symbol": "DGLD",
+      "mint": "dg1dmo6NZNagkwB6EAfUeaco6CFXFLRhb1KCrsqXTVz",
+      "role": "gold",
+      "pools": [
+        {
+          "address": "rQsUkcKpia3v3VykWVNZWALuYehNZSTTjDa7qJ3oxWs",
+          "name": "DGLD / USDC",
+          "dexId": "hadron",
+          "concentrated": "unknown",
+          "reserveUsd": 1945143.9371,
+          "base": {
+            "address": "dg1dmo6NZNagkwB6EAfUeaco6CFXFLRhb1KCrsqXTVz",
+            "symbol": "DGLD",
+            "balance": 168.066265458,
+            "liquidityUsd": 634831.1405740681
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 1312268.475196,
+            "liquidityUsd": 1310312.796525932
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": true,
+          "usdcCounterUsd": 1310312.796525932
+        },
+        {
+          "address": "FSHE9ZorimU6ahwrzQxXnTXxau2Nk1FVsbMnehNtVTb9",
+          "name": "DGLD / USDC",
+          "dexId": "hadron",
+          "concentrated": "unknown",
+          "reserveUsd": 2530.9306,
+          "base": {
+            "address": "dg1dmo6NZNagkwB6EAfUeaco6CFXFLRhb1KCrsqXTVz",
+            "symbol": "DGLD",
+            "balance": 0.440338845,
+            "liquidityUsd": 1580.2131973744397
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 939.548533,
+            "liquidityUsd": 950.7174026263319
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": true,
+          "usdcCounterUsd": 950.7174026263319
+        },
+        {
+          "address": "AhJT7gq7S1KVsBmR682vPcqef6i6YAKftt3UMSmLCMZQ",
+          "name": "DGLD / USDC",
+          "dexId": "hadron",
+          "concentrated": "unknown",
+          "reserveUsd": 476.4329,
+          "base": {
+            "address": "dg1dmo6NZNagkwB6EAfUeaco6CFXFLRhb1KCrsqXTVz",
+            "symbol": "DGLD",
+            "balance": 0.140548914,
+            "liquidityUsd": 476.43283615730513
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 0.00007,
+            "liquidityUsd": 0.00006383968322004568
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": true,
+          "usdcCounterUsd": 0.00006383968322004568
+        },
+        {
+          "address": "D7Fe8Lz27K1tK16HXpM8QVSAss4gRcmYymRyLnxidKik",
+          "name": "DGLD / PAXG",
+          "dexId": "hadron",
+          "concentrated": "unknown",
+          "reserveUsd": 769.1521,
+          "base": {
+            "address": "dg1dmo6NZNagkwB6EAfUeaco6CFXFLRhb1KCrsqXTVz",
+            "symbol": "DGLD",
+            "balance": 0.097593519,
+            "liquidityUsd": 388.41435334793005
+          },
+          "quote": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 0.095437,
+            "liquidityUsd": 380.7377466534467
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "FUQMvhMQ8akz6LwfZrMqDBmV4hqHJUfAUg6CLsErWTws",
+          "name": "DGLD / PAXG",
+          "dexId": "hadron",
+          "concentrated": "unknown",
+          "reserveUsd": 749.8962,
+          "base": {
+            "address": "dg1dmo6NZNagkwB6EAfUeaco6CFXFLRhb1KCrsqXTVz",
+            "symbol": "DGLD",
+            "balance": 0.096502017,
+            "liquidityUsd": 379.4167116005396
+          },
+          "quote": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 0.096195,
+            "liquidityUsd": 370.4794883994602
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "CigHPcm48bdWtgKNsGoBWHpSaXYUrgVTkcbmmVeJYFSB",
+          "name": "DGLD / PAXG",
+          "dexId": "hadron",
+          "concentrated": "unknown",
+          "reserveUsd": 530.5644,
+          "base": {
+            "address": "dg1dmo6NZNagkwB6EAfUeaco6CFXFLRhb1KCrsqXTVz",
+            "symbol": "DGLD",
+            "balance": 0.054019575,
+            "liquidityUsd": 207.55681071548142
+          },
+          "quote": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 0.085369,
+            "liquidityUsd": 323.0075892865886
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "GfzSrNv4vvzJzWg8Ysp31dEzJEqShQMnNSF9nsjBsyNq",
+          "name": "DGLD / USDC",
+          "dexId": "manifest",
+          "concentrated": "unknown",
+          "reserveUsd": 0,
+          "base": {
+            "address": "dg1dmo6NZNagkwB6EAfUeaco6CFXFLRhb1KCrsqXTVz",
+            "symbol": "DGLD",
+            "balance": 0,
+            "liquidityUsd": 0
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 0,
+            "liquidityUsd": 0
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": true,
+          "usdcCounterUsd": 0
+        }
+      ],
+      "headlineReserveUsd": 1950200.9133000001,
+      "usdcSellDepthUsd": 1311263.5139923978
+    },
+    {
+      "coinId": "jp-gold-coin",
+      "symbol": "JPGC",
+      "mint": "JPGCPKWfGCEMRraSKhsCcn1qvs7qVaLjmq6ihveXn62",
+      "role": "gold",
+      "pools": [],
+      "headlineReserveUsd": 0,
+      "usdcSellDepthUsd": 0
+    },
+    {
+      "coinId": "matrixdock-gold",
+      "symbol": "XAUM",
+      "mint": "5aLhp9VnUEKcsdtkfsf2DUgpJfomx7GmYVny24dHUZoB",
+      "role": "gold",
+      "pools": [
+        {
+          "address": "GxmnK8EyEhNebxCGiosFmG7Vjk2Njvt2cMcz2uUhWxL1",
+          "name": "XAUM / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 134105.1263,
+          "base": {
+            "address": "5aLhp9VnUEKcsdtkfsf2DUgpJfomx7GmYVny24dHUZoB",
+            "symbol": "XAUM",
+            "balance": 22.462419502,
+            "liquidityUsd": 88401.39759382934
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 44050.843603,
+            "liquidityUsd": 45703.72870616861
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": true,
+          "usdcCounterUsd": 45703.72870616861
+        },
+        {
+          "address": "A6UDAxKADd6TbHHeRzbELngaCxhWbhSnGdU42SMB9qNy",
+          "name": "XAUM / SOL",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 0.0716,
+          "base": {
+            "address": "5aLhp9VnUEKcsdtkfsf2DUgpJfomx7GmYVny24dHUZoB",
+            "symbol": "XAUM",
+            "balance": 4.94e-7,
+            "liquidityUsd": 0.0017089953021747208
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 0.001020838,
+            "liquidityUsd": 0.06989100469782497
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        }
+      ],
+      "headlineReserveUsd": 134105.1979,
+      "usdcSellDepthUsd": 45703.72870616861
+    },
+    {
+      "coinId": "pax-gold",
+      "symbol": "PAXG",
+      "mint": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+      "role": "gold",
+      "pools": [
+        {
+          "address": "2yfN16vb3Fmmj7uFYPbfzyvYNAvSxEtNyd1dtXzzPvEx",
+          "name": "PAXG / USDC",
+          "dexId": "zerofi",
+          "concentrated": "unknown",
+          "reserveUsd": 103552.8257,
+          "base": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 16.50904,
+            "liquidityUsd": 62054.535576364644
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 41468.878881,
+            "liquidityUsd": 41498.29012363472
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": true,
+          "usdcCounterUsd": 41498.29012363472
+        },
+        {
+          "address": "64ynMUTTrJHswDAU6sc6cubjsxUxSxL788FC3NFY4SyG",
+          "name": "PAXG / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 4834.5641,
+          "base": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 1.071322,
+            "liquidityUsd": 4015.8337346016556
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 817.644224,
+            "liquidityUsd": 818.7303653972106
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": true,
+          "usdcCounterUsd": 818.7303653972106
+        },
+        {
+          "address": "6F69M581sE334qwBXAmwpVbYqM6iuvZWgM6kA82NftqW",
+          "name": "PAXG / USDC",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 1684.4165,
+          "base": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 0.302799,
+            "liquidityUsd": 1351.726478562188
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 325.299722,
+            "liquidityUsd": 332.690021432416
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": true,
+          "usdcCounterUsd": 332.690021432416
+        },
+        {
+          "address": "J24aSiPSxLgVpDoegcbkxw1Jcaq69qj7rMsdEnYva3k",
+          "name": "PAXG / XAUt0",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 106261.9927,
+          "base": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 17.048231,
+            "liquidityUsd": 63854.362296356885
+          },
+          "quote": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 11.293807,
+            "liquidityUsd": 42407.6304036433
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "FVPtVD8MxN3bU9f8rFyMeyACrYNx31gagRRHKDLwQ2i9",
+          "name": "PAXG / GLDx",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 41351.5365,
+          "base": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 9.900873,
+            "liquidityUsd": 37094.39981789976
+          },
+          "quote": {
+            "address": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+            "symbol": "GLDx",
+            "balance": 12.30268812,
+            "liquidityUsd": 4257.136682099766
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "9Gg5QEPETzUXvZVfa5rRD2UXhsH5H5bzWDTYEKg2bYxi",
+          "name": "PAXG / XAUt0",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 21278.3471,
+          "base": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 5.222954,
+            "liquidityUsd": 19641.28683507993
+          },
+          "quote": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 0.43496,
+            "liquidityUsd": 1637.0602649200866
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "8CWrHm4Hbjc5xyBWewcgCCoqMWc6gmrW5MRdpPqbLav5",
+          "name": "PAXG / VNXAU",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 19023.4252,
+          "base": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 2.514741,
+            "liquidityUsd": 9955.077755818218
+          },
+          "quote": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 69.80067921,
+            "liquidityUsd": 9068.34744418078
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "LhDEL4WDquKgfYFh9bEkTMhjpHoaBBQ342pGQNHeXmQ",
+          "name": "PAXG / GLDx",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 15930.2973,
+          "base": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 0.138373,
+            "liquidityUsd": 8531.130893423144
+          },
+          "quote": {
+            "address": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+            "symbol": "GLDx",
+            "balance": 1.30640596,
+            "liquidityUsd": 7399.16640657686
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "65Q16s3Pxqb1D9j5fLpDeUXgEpeYg8AbgD9iBAjxdKC5",
+          "name": "PAXG / GLDx",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 10582.9615,
+          "base": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 2.06315,
+            "liquidityUsd": 7736.996149109526
+          },
+          "quote": {
+            "address": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+            "symbol": "GLDx",
+            "balance": 8.216394,
+            "liquidityUsd": 2845.965350891657
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "DrenqTKH8wKfLy3Yz19aYhqqe36Gn1WmLfGZiSrfXGxF",
+          "name": "PAXG / XAUt0",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 7099.6519,
+          "base": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 1.004962,
+            "liquidityUsd": 3807.805288221389
+          },
+          "quote": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 0.870055,
+            "liquidityUsd": 3291.8466117812454
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "CtJZSV7o7TsvDXrjiDKkDsGrBEYPCFPSxCumHpoJZmvM",
+          "name": "ANTx / PAXG",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 5547.6538,
+          "base": {
+            "address": "XsYzw7XHj8K2WHeoeNQVyevMmzjzXfcJ8tQ4FmdN1DL",
+            "symbol": "ANTx",
+            "balance": 29.48520612,
+            "liquidityUsd": 2645.484622143436
+          },
+          "quote": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 0.835632,
+            "liquidityUsd": 2902.169177856563
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "Hwx5JRinthzRXpr5mTtivXp3jJehGmBkBtC1vAf3uNcU",
+          "name": "PAXG / USDT",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 2188.1787,
+          "base": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 0.494779,
+            "liquidityUsd": 2042.5762848072507
+          },
+          "quote": {
+            "address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+            "symbol": "USDT",
+            "balance": 145.374789,
+            "liquidityUsd": 145.60241519123173
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "J3DPj2b168Zyq9ta16TVys5TNsCy4VW663RhQkQiEEK8",
+          "name": "PAXG / USDT",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 2054.4082,
+          "base": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 0.500841,
+            "liquidityUsd": 2032.6338680916826
+          },
+          "quote": {
+            "address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+            "symbol": "USDT",
+            "balance": 21.606727,
+            "liquidityUsd": 21.77433191097373
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "D7Fe8Lz27K1tK16HXpM8QVSAss4gRcmYymRyLnxidKik",
+          "name": "DGLD / PAXG",
+          "dexId": "hadron",
+          "concentrated": "unknown",
+          "reserveUsd": 769.1521,
+          "base": {
+            "address": "dg1dmo6NZNagkwB6EAfUeaco6CFXFLRhb1KCrsqXTVz",
+            "symbol": "DGLD",
+            "balance": 0.097593519,
+            "liquidityUsd": 388.41435334793005
+          },
+          "quote": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 0.095437,
+            "liquidityUsd": 380.7377466534467
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "FUQMvhMQ8akz6LwfZrMqDBmV4hqHJUfAUg6CLsErWTws",
+          "name": "DGLD / PAXG",
+          "dexId": "hadron",
+          "concentrated": "unknown",
+          "reserveUsd": 749.8962,
+          "base": {
+            "address": "dg1dmo6NZNagkwB6EAfUeaco6CFXFLRhb1KCrsqXTVz",
+            "symbol": "DGLD",
+            "balance": 0.096502017,
+            "liquidityUsd": 379.4167116005396
+          },
+          "quote": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 0.096195,
+            "liquidityUsd": 370.4794883994602
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "CigHPcm48bdWtgKNsGoBWHpSaXYUrgVTkcbmmVeJYFSB",
+          "name": "DGLD / PAXG",
+          "dexId": "hadron",
+          "concentrated": "unknown",
+          "reserveUsd": 530.5644,
+          "base": {
+            "address": "dg1dmo6NZNagkwB6EAfUeaco6CFXFLRhb1KCrsqXTVz",
+            "symbol": "DGLD",
+            "balance": 0.054019575,
+            "liquidityUsd": 207.55681071548142
+          },
+          "quote": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 0.085369,
+            "liquidityUsd": 323.0075892865886
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "7JNjRpkjpLNjp3dsXv3XYJwdP1iAStPfRkvgLZiULcMU",
+          "name": "PAXG / XAUt0",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 520.9102,
+          "base": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 0.065481,
+            "liquidityUsd": 241.249458289003
+          },
+          "quote": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 0.075946,
+            "liquidityUsd": 279.66074171155554
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "7poaegoEPCkgi8dpZvYcyyQ35GArUPrTnHHRVkTfsqNh",
+          "name": "PAXG / PAXG",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 212.8893,
+          "base": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 0.013098,
+            "liquidityUsd": 50.34339662038099
+          },
+          "quote": {
+            "address": "C6oFsE8nXRDThzrMEQ5SxaNFGKoyyfWDDVPw37JKvPTe",
+            "symbol": "PAXG",
+            "balance": 0.02747366,
+            "liquidityUsd": 162.5459033827172
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "CzQPKgwBjCnuoahTBGwwyPzrxeMadaaubJ6JfktnR2tT",
+          "name": "MET / PAXG",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 194.4393,
+          "base": {
+            "address": "METvsvVRapdj9cFLzq4Tr43xK4tAjQfwX76z3n6mWQL",
+            "symbol": "MET",
+            "balance": 517.792603,
+            "liquidityUsd": 89.99755010342345
+          },
+          "quote": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 0.025168,
+            "liquidityUsd": 104.44174989657651
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "8rUxw9QcpUD5qMfWw5d2SfnUwemJ1X2njzgPwemfPgF6",
+          "name": "PAXG / USDT",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 8.1893,
+          "base": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 0.001249,
+            "liquidityUsd": 4.845824501519224
+          },
+          "quote": {
+            "address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+            "symbol": "USDT",
+            "balance": 3.243505,
+            "liquidityUsd": 3.343475498480749
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        }
+      ],
+      "headlineReserveUsd": 344376.3,
+      "usdcSellDepthUsd": 42649.71051046435
+    },
+    {
+      "coinId": "tether-gold-tokens",
+      "symbol": "XAUT0",
+      "mint": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+      "role": "gold",
+      "pools": [
+        {
+          "address": "B3QsKvpsBYVAuJBzyKRBWBJw8CAM45zStdJhtE1miBri",
+          "name": "XAUt0 / USDC",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 16740.0166,
+          "base": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 2.768313,
+            "liquidityUsd": 10356.10768866637
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 6375.390411,
+            "liquidityUsd": 6383.908911331537
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": true,
+          "usdcCounterUsd": 6383.908911331537
+        },
+        {
+          "address": "CHrziAKSF7DZ248Kz1j9YFRtYsMmPQNwPQiumKJxnNgn",
+          "name": "XAUt0 / USDC",
+          "dexId": "meteora",
+          "concentrated": true,
+          "reserveUsd": 6330.1427,
+          "base": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 1.654323,
+            "liquidityUsd": 6197.602664061913
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 132.669869,
+            "liquidityUsd": 132.54003593808153
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": true,
+          "usdcCounterUsd": 132.54003593808153
+        },
+        {
+          "address": "7WQcQi2dDgZDnpJKwoY7F9cALk3QEUG4kAyhtjZVkVa1",
+          "name": "XAUt0 / GLDx",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 436481.3059,
+          "base": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 102.767943,
+            "liquidityUsd": 385224.81036838837
+          },
+          "quote": {
+            "address": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+            "symbol": "GLDx",
+            "balance": 147.30725563,
+            "liquidityUsd": 51256.495531611
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "9KWAAyaYF7nmMWzirnBmVhE1q4YXPHcXjzfi6YreNtDY",
+          "name": "XAUt0 / USDT",
+          "dexId": "byreal",
+          "concentrated": true,
+          "reserveUsd": 329689.8708,
+          "base": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 82.655927,
+            "liquidityUsd": 308455.7956180276
+          },
+          "quote": {
+            "address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+            "symbol": "USDT",
+            "balance": 21304.1285,
+            "liquidityUsd": 21234.075181970326
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "EUAa7W7omZMN6mzLFidmULMYwJBFxfUzE3kD8ywX9Qq9",
+          "name": "XAUt0 / USDT",
+          "dexId": "byreal",
+          "concentrated": true,
+          "reserveUsd": 181835.7531,
+          "base": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 44.532264,
+            "liquidityUsd": 166100.39438626912
+          },
+          "quote": {
+            "address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+            "symbol": "USDT",
+            "balance": 15703.38035,
+            "liquidityUsd": 15735.358713730264
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "6QMHKtrN8f6aqDphoFFcbYWAm7m2KwXyfFFRDUiA9bum",
+          "name": "XAUt0 / USDT",
+          "dexId": "meteora",
+          "concentrated": true,
+          "reserveUsd": 158045.6624,
+          "base": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 21.046495,
+            "liquidityUsd": 79076.4503758101
+          },
+          "quote": {
+            "address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+            "symbol": "USDT",
+            "balance": 78834.191463,
+            "liquidityUsd": 78969.21202418982
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "2ZpMe2JCc9hsNDJgV2oGUyVhCuociD3TNEdBcjF8KMbz",
+          "name": "XAUt0 / USDT",
+          "dexId": "meteora-dlmm-pro",
+          "concentrated": true,
+          "reserveUsd": 157482.2776,
+          "base": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 20.529661,
+            "liquidityUsd": 77134.92318026056
+          },
+          "quote": {
+            "address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+            "symbol": "USDT",
+            "balance": 80176.674907,
+            "liquidityUsd": 80347.35441973951
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "J24aSiPSxLgVpDoegcbkxw1Jcaq69qj7rMsdEnYva3k",
+          "name": "PAXG / XAUt0",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 106261.9927,
+          "base": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 17.048231,
+            "liquidityUsd": 63854.362296356885
+          },
+          "quote": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 11.293807,
+            "liquidityUsd": 42407.6304036433
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "C4LZ1YcqVbbCh3WqDuig7zQpG24o4UUDXwdJjhoy7PjR",
+          "name": "GOLD / XAUt0",
+          "dexId": "meteora",
+          "concentrated": true,
+          "reserveUsd": 58341.0968,
+          "base": {
+            "address": "GoLDppdjB1vDTPSGxyMJFqdnj134yH6Prg9eqsGDiw6A",
+            "symbol": "GOLD",
+            "balance": 4.081515,
+            "liquidityUsd": 15439.970738445407
+          },
+          "quote": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 11.418403,
+            "liquidityUsd": 42901.126061556686
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "92ntxmz5vWkRAE1iSQ9HpX7y6bxMiNTaMf1Sh6rSa9BC",
+          "name": "XAUt0 / GLDx",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 40333.0799,
+          "base": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 5.580384,
+            "liquidityUsd": 21801.774793386496
+          },
+          "quote": {
+            "address": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+            "symbol": "GLDx",
+            "balance": 51.46698882,
+            "liquidityUsd": 18531.305106613516
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "7fqohXEWP41Rjwr7Nbo4UQFeDZxJQEmZVup81iFhfMgy",
+          "name": "ZEC / XAUt0",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 20412.507,
+          "base": {
+            "address": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+            "symbol": "ZEC",
+            "balance": 15.09726816,
+            "liquidityUsd": 12495.114016947522
+          },
+          "quote": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 2.106742,
+            "liquidityUsd": 7917.392983050373
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "2KRf2V4KaVfVWn6fUKmKdgUDh5LsErWD9xJp6vqU4Jfp",
+          "name": "VNXAU / XAUt0",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 13867.3681,
+          "base": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 46.770381276,
+            "liquidityUsd": 5637.384543066827
+          },
+          "quote": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 2.186672,
+            "liquidityUsd": 8229.98355693152
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "DrenqTKH8wKfLy3Yz19aYhqqe36Gn1WmLfGZiSrfXGxF",
+          "name": "PAXG / XAUt0",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 7099.6519,
+          "base": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 1.004962,
+            "liquidityUsd": 3807.805288221389
+          },
+          "quote": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 0.870055,
+            "liquidityUsd": 3291.8466117812454
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "8YNjiE4KG5XK7jQn2EpFT6TXPr1TktYeJHq93hvTLPUL",
+          "name": "XAUt0 / cbBTC",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 4039.5538,
+          "base": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 0.034268,
+            "liquidityUsd": 130.4494536103515
+          },
+          "quote": {
+            "address": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+            "symbol": "cbBTC",
+            "balance": 0.08003721,
+            "liquidityUsd": 3909.1043463894475
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "B2q3X5QA47NTaVrQKNhGo2ii1Zs8x5h6CZK6qydRdJrA",
+          "name": "XAUt0 / SOL",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 2736.0486,
+          "base": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 0.265104,
+            "liquidityUsd": 993.0296145790112
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 27.74952968,
+            "liquidityUsd": 1743.0189854209905
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "2WNiNdco2ZrgGp161FESimPqfg17j6wtxy5ZhjSdvjGg",
+          "name": "XAUt0 / GLDx",
+          "dexId": "meteora",
+          "concentrated": true,
+          "reserveUsd": 2177.3771,
+          "base": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 0.390596,
+            "liquidityUsd": 1531.0039105654325
+          },
+          "quote": {
+            "address": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+            "symbol": "GLDx",
+            "balance": 1.78481859,
+            "liquidityUsd": 646.3731894348654
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "BgwPpa9ZoCiwZVJoHSmuLyvGo28N7tr1a2xHDdYLCNR4",
+          "name": "XAUt0 / GLDx",
+          "dexId": "meteora",
+          "concentrated": true,
+          "reserveUsd": 2141.7091,
+          "base": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 0.416989,
+            "liquidityUsd": 1612.3024801885695
+          },
+          "quote": {
+            "address": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+            "symbol": "GLDx",
+            "balance": 1.48183744,
+            "liquidityUsd": 529.4066198133216
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "DmNZhF97P7tj2gkzFxqUmZKkbEj4A9fqdYCKH9aZcPLS",
+          "name": "XAUt0 / SOL",
+          "dexId": "meteora",
+          "concentrated": true,
+          "reserveUsd": 1086.9956,
+          "base": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 0.245591,
+            "liquidityUsd": 922.2439388453222
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 2.626783441,
+            "liquidityUsd": 164.75166115589113
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "7Aj4PbVDTYvzBVrmnBpKTuDZ2RUu2GkpeNEUpG71cmPi",
+          "name": "XAUt0 / GLDx",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 1055.6461,
+          "base": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 0.243417,
+            "liquidityUsd": 922.8807112595315
+          },
+          "quote": {
+            "address": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+            "symbol": "GLDx",
+            "balance": 0.37901062,
+            "liquidityUsd": 132.76538873901168
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "DxT2uLqvBDJVEPd1ccad2LS4V61c6YQ1VXdg2CVZVKLE",
+          "name": "XAUt0 / SOL",
+          "dexId": "meteora",
+          "concentrated": true,
+          "reserveUsd": 685.2973,
+          "base": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 0.065621,
+            "liquidityUsd": 246.98721713085484
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 6.961481752,
+            "liquidityUsd": 438.3100828664589
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        }
+      ],
+      "headlineReserveUsd": 1546843.3531,
+      "usdcSellDepthUsd": 6516.448947269619
+    },
+    {
+      "coinId": "vnx-gold",
+      "symbol": "VNXAU",
+      "mint": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+      "role": "gold",
+      "pools": [
+        {
+          "address": "CHRwAzdvge6woiaS44ZU6HVg4HkjehRt1QMtQsKGPbXn",
+          "name": "VNXAU / USDC 0.05%",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 126409.3992,
+          "base": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 0.200842585,
+            "liquidityUsd": 17.94757637650751
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 103522.651029,
+            "liquidityUsd": 126391.45162361977
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": true,
+          "usdcCounterUsd": 126391.45162361977
+        },
+        {
+          "address": "2heEe7SnmSap5CvYaEPLLws8kaYJtzA5k2Chwnm5ed3V",
+          "name": "VNXAU / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 227498.2336,
+          "base": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 1546.46213825,
+            "liquidityUsd": 185859.48525296614
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 41583.578815,
+            "liquidityUsd": 41638.7483470314
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": true,
+          "usdcCounterUsd": 41638.7483470314
+        },
+        {
+          "address": "Am1Pz19a1Eane9EgdmjitDcsUhSAsQ5k8m9H1oTVzyeg",
+          "name": "VNXAU / SOLOMON",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 14354701.2242,
+          "base": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 0.000028058,
+            "liquidityUsd": 0.0032677661816086392
+          },
+          "quote": {
+            "address": "GoLDEDmbque3qd1xfmnzMtg7HMju8p4UoaRX1vBsehjA",
+            "symbol": "SOLOMON",
+            "balance": 11111.000013,
+            "liquidityUsd": 14354701.220932255
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "EWjCS9ZgCWNzi4EkN7ndjgBrYTAjde9GixSCJpnvVWLp",
+          "name": "VNXAU / VCHF",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 98079.6607,
+          "base": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 319.121116228,
+            "liquidityUsd": 40404.419515066154
+          },
+          "quote": {
+            "address": "AhhdRu5YZdjVkKR3wbnUDaymVQL2ucjMQ63sZ3LFHsch",
+            "symbol": "VCHF",
+            "balance": 49269.686983688,
+            "liquidityUsd": 57675.24118493102
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "8A1AouU1yV45kCPwyUKTaeDUzRhkfJDv5gqDk32Lsqf2",
+          "name": "VNXAU / VCHF",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 73398.945,
+          "base": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 290.762076317,
+            "liquidityUsd": 34992.54263013525
+          },
+          "quote": {
+            "address": "AhhdRu5YZdjVkKR3wbnUDaymVQL2ucjMQ63sZ3LFHsch",
+            "symbol": "VCHF",
+            "balance": 32694.61583824,
+            "liquidityUsd": 38406.40236986492
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "8CWrHm4Hbjc5xyBWewcgCCoqMWc6gmrW5MRdpPqbLav5",
+          "name": "PAXG / VNXAU",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 19023.4252,
+          "base": {
+            "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+            "symbol": "PAXG",
+            "balance": 2.514741,
+            "liquidityUsd": 9955.077755818218
+          },
+          "quote": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 69.80067921,
+            "liquidityUsd": 9068.34744418078
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "Tbs26e8GwqcRvpx6LYL4utBmNRL27tSsgd1H91HqWRo",
+          "name": "VNXAU / SOL",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 18966.5431,
+          "base": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 0.526400592,
+            "liquidityUsd": 76.56362406008876
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 147.253882837,
+            "liquidityUsd": 18889.97947594352
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "2KRf2V4KaVfVWn6fUKmKdgUDh5LsErWD9xJp6vqU4Jfp",
+          "name": "VNXAU / XAUt0",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 13867.3681,
+          "base": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 46.770381276,
+            "liquidityUsd": 5637.384543066827
+          },
+          "quote": {
+            "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+            "symbol": "XAUt0",
+            "balance": 2.186672,
+            "liquidityUsd": 8229.98355693152
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "7SiMoeGRmSeeTFQkyfd6FYNobeEgBjhFX4cUmnAHVBcp",
+          "name": "QUICK / VNXAU",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 3919.9004,
+          "base": {
+            "address": "QuicEPtN6QtDoMvmsWe5Xqb5da3FqBQWff7jh2cBXn7",
+            "symbol": "QUICK",
+            "balance": 500001.680901,
+            "liquidityUsd": 3919.8979862469855
+          },
+          "quote": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 0.000017654,
+            "liquidityUsd": 0.002413753205878817
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "DMYS5cix2QktYDxoWZvMWQAoFNXqZLHtiKBxHiWnzsB2",
+          "name": "VNXAU / cbBTC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 2579.205,
+          "base": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 0.005028534,
+            "liquidityUsd": 0.6218765888113463
+          },
+          "quote": {
+            "address": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+            "symbol": "cbBTC",
+            "balance": 0.02180832,
+            "liquidityUsd": 2578.583123404326
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "HZwouyV1uHzybD1e4RevA7F8VGKEeMGsAkjTWdBMP6TM",
+          "name": "VNXAU / GLDx",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 1314.2197,
+          "base": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 6.616107603,
+            "liquidityUsd": 709.6026235001307
+          },
+          "quote": {
+            "address": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+            "symbol": "GLDx",
+            "balance": 1.98100586,
+            "liquidityUsd": 604.6170764973457
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "AY57z54yfS6JJcZqLHE8Wdzku2q8vthMsf7eM6KN8g7r",
+          "name": "VNXAU / WBTC",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 1083.4674,
+          "base": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 4.12350941,
+            "liquidityUsd": 541.7347928637747
+          },
+          "quote": {
+            "address": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+            "symbol": "WBTC",
+            "balance": 0.00834141,
+            "liquidityUsd": 541.7326071360019
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "3xYjB8T3ZUexWXWfj8EsqSGTAwUVZ6CdKk4uNvresSeb",
+          "name": "PAXG / VNXAU",
+          "dexId": "meteora",
+          "concentrated": true,
+          "reserveUsd": 974.1607,
+          "base": {
+            "address": "C6oFsE8nXRDThzrMEQ5SxaNFGKoyyfWDDVPw37JKvPTe",
+            "symbol": "PAXG",
+            "balance": 0.02470618,
+            "liquidityUsd": 94.5650800622545
+          },
+          "quote": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 7.178475299,
+            "liquidityUsd": 879.5956199377479
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "CG1HPaqiMmPYw3YVC71wmTpzLQPZaUiEufVf8N2QoYYP",
+          "name": "VNXAU / SAFU",
+          "dexId": "raydium",
+          "concentrated": false,
+          "reserveUsd": 668.7164,
+          "base": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 2.788150911,
+            "liquidityUsd": 334.35819999999956
+          },
+          "quote": {
+            "address": "ApyCApUS6YfXZH3KjQx1Yq2rQwhkD2oabEHprTQWpump",
+            "symbol": "SAFU",
+            "balance": 122916828.02176,
+            "liquidityUsd": 334.35819999999893
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "4tYAnmSPopwh4mEoB3KgTHAbSiN3Swpgjr36PyWBc1kP",
+          "name": "ELURC / VNXAU",
+          "dexId": "meteora-damm-v2",
+          "concentrated": false,
+          "reserveUsd": 551.0812,
+          "base": {
+            "address": "5CvySD4GB7mrp3X5UXHWqQeKn96gxo7rPC71nKx8pump",
+            "symbol": "ELURC",
+            "balance": 3177261.658617,
+            "liquidityUsd": 275.9452340714222
+          },
+          "quote": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 2.284366064,
+            "liquidityUsd": 275.1359659295351
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "FXwxpgasM2i9rELUBbx9WKDtBXC25TYs6iCxLpkvuZQD",
+          "name": "FERT / VNXAU",
+          "dexId": "meteora-damm-v2",
+          "concentrated": false,
+          "reserveUsd": 471.3084,
+          "base": {
+            "address": "HiNEdbfzsFcTv9wQn68CbQbGkjiSFLTQ98mGChinpump",
+            "symbol": "FERT",
+            "balance": 6322637.561556,
+            "liquidityUsd": 235.7032196780076
+          },
+          "quote": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 1.952910547,
+            "liquidityUsd": 235.6051803219929
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "HbahMgD7rLnuU7rETaDSmyunWt2yLMau2qbgdwgBRW3d",
+          "name": "TRAP / VNXAU",
+          "dexId": "meteora-damm-v2",
+          "concentrated": false,
+          "reserveUsd": 74.8442,
+          "base": {
+            "address": "9NwxDyevFAAC9fqPfxoeVvji7FTEiJEaQ5EQRQ9BEqWU",
+            "symbol": "TRAP",
+            "balance": 17.083290654,
+            "liquidityUsd": 37.56662396984857
+          },
+          "quote": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 0.310191287,
+            "liquidityUsd": 37.2775760295985
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "GpsVaaCrRSqwj9f8vfe6BoU4apCvott6mz34fW9wL7fE",
+          "name": "ARK / VNXAU",
+          "dexId": "meteora-damm-v2",
+          "concentrated": false,
+          "reserveUsd": 39.9872,
+          "base": {
+            "address": "FyhMHc7gese1Qwn8tXsk1tVjEVdgqEqQJbPXrH69aw6i",
+            "symbol": "ARK",
+            "balance": 14826.73807,
+            "liquidityUsd": 19.975350337930795
+          },
+          "quote": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 0.165871546,
+            "liquidityUsd": 20.011849659700754
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "3RBjfJMrfWScMCUjiN9FpHEDLKgRvpCCE7gKoW11ZHbd",
+          "name": "VNXAU / BTC2",
+          "dexId": "meteora-damm-v2",
+          "concentrated": false,
+          "reserveUsd": 15.8333,
+          "base": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 0.065564268,
+            "liquidityUsd": 7.8705409936232105
+          },
+          "quote": {
+            "address": "G7M3qZQQzjESrLFkt4skjPqZHBY2x1GdZYHEiuxBDUSD",
+            "symbol": "BTC2",
+            "balance": 3828.767995,
+            "liquidityUsd": 7.96275900904209
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "9nnjDyABGUcqBn6XCDU1xsRRRBwv62ZLCfx5hyf3qhRQ",
+          "name": "ARK / VNXAU",
+          "dexId": "meteora",
+          "concentrated": true,
+          "reserveUsd": 5.4903,
+          "base": {
+            "address": "FyhMHc7gese1Qwn8tXsk1tVjEVdgqEqQJbPXrH69aw6i",
+            "symbol": "ARK",
+            "balance": 1963.74625,
+            "liquidityUsd": 2.730539667408728
+          },
+          "quote": {
+            "address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+            "symbol": "VNXAU",
+            "balance": 0.022025296,
+            "liquidityUsd": 2.7597603324780136
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        }
+      ],
+      "headlineReserveUsd": 14943643.013299998,
+      "usdcSellDepthUsd": 168030.19997065116
+    },
+    {
+      "coinId": "usd-coin",
+      "symbol": "USDC",
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "role": "usdc",
+      "pools": [
+        {
+          "address": "6nZfZE76wXYCSnRwmpQs1Dvz9QqyYNEzffDRUccHKvQy",
+          "name": "MONERO / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 5939291606.5368,
+          "base": {
+            "address": "HmQttuEy8HNbhtyf6dGNHSMN43hdwsEQUMgGwGcBx9Mm",
+            "symbol": "MONERO",
+            "balance": 20999302.994027,
+            "liquidityUsd": 5939284493.670702
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 7089.368801,
+            "liquidityUsd": 7112.866089014463
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "8EA4X4qBCZQWs7iei1BkfEcRRTZizkR8YpkpqLaBLM4X",
+          "name": "TAO / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 5105984496.0979,
+          "base": {
+            "address": "AcAmkPV1piWjt4MQZGLUSZ8eyfngcUjpMEbGXe4k2zMr",
+            "symbol": "TAO",
+            "balance": 20998995.44231,
+            "liquidityUsd": 5105984476.54895
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 19.24284,
+            "liquidityUsd": 19.54895084963242
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "7QDQPV3rKZxVCL9H3w7bpHkSsUFssWRAYHqPpoY11BH",
+          "name": "TAO / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 4556494086.5942,
+          "base": {
+            "address": "CYjwXHjBpYU34yD7LSyAcYLdRpypWTHyBUKE6kxUvoLm",
+            "symbol": "TAO",
+            "balance": 20998998.054914,
+            "liquidityUsd": 4556494068.700327
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 17.586012,
+            "liquidityUsd": 17.89387660453249
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "CaWw5KT1jvMfZtRYbTTcfZsuJ8qVVH5wrN57YB4CTuL9",
+          "name": "QNT / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 4347086348.8654,
+          "base": {
+            "address": "ByycyPZ928EN7vuFAfPN8kjWiP1kwY8yj9dyo7sNMLYF",
+            "symbol": "QNT",
+            "balance": 20998662.153793,
+            "liquidityUsd": 4347086316.504365
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 32.240922,
+            "liquidityUsd": 32.36103436265811
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "HSMUvHoMmNYVXdho1iQUZQkw5GfAqCcrxvW2jUZHAvsy",
+          "name": "MRVLX / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 4232391534.5332,
+          "base": {
+            "address": "3mFtp8EqhXpKohNFzH9s2CmoYSFwrboDmso54MA8wRju",
+            "symbol": "MRVLX",
+            "balance": 20999108.957533,
+            "liquidityUsd": 4232391517.539087
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 16.954007,
+            "liquidityUsd": 16.99411646613555
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "FJCD17aPdCPkwHqeA9XaEhGDTvHhhs4H6UnAAgmdXSDA",
+          "name": "LTCCOIN / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 3378735967.3895,
+          "base": {
+            "address": "951h2pLhN3vB4ki1WbFjz4snHkg2iP65sjKYeSgZCLTC",
+            "symbol": "LTCCOIN",
+            "balance": 99949695.354838,
+            "liquidityUsd": 3378725612.462611
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 10037.756264,
+            "liquidityUsd": 10354.926887603626
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "4xgvoc9bQv6L5o8pJMLWMkuDen5iMCdVktwrFCgkEcv",
+          "name": "BTW / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 2253240736.6707,
+          "base": {
+            "address": "CR51KvtyUWnvarjgBjmMSshqEUuEdCixUBw7m7r6VQca",
+            "symbol": "BTW",
+            "balance": 999906665.230598,
+            "liquidityUsd": 2253232699.6411304
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 8024.191144,
+            "liquidityUsd": 8037.029567526867
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "9cHi8paTTGSXpXBDYmw2V9HUBrCBQuQ74MStGmhtmaE9",
+          "name": "MINIMAX / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 2220281271.479,
+          "base": {
+            "address": "3ntqSDc6AfPGcPqksQxUzhxdHiVSupUyExbthoMKLc1Q",
+            "symbol": "MINIMAX",
+            "balance": 99499542.895555,
+            "liquidityUsd": 2220271114.846251
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 10010.142209,
+            "liquidityUsd": 10156.632752285168
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "44UqXNMWtCJtuaxt5RyCC4i7SEz8bvWDfNzyYyS5ngnh",
+          "name": "MINIMAXB / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 2216966432.1388,
+          "base": {
+            "address": "9dbCq5Lpcbva5xJScjZfib5u6qQWTnHSJdc3BBc2tRma",
+            "symbol": "MINIMAXB",
+            "balance": 99499544.50155,
+            "liquidityUsd": 2216956224.1978884
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 10009.897438,
+            "liquidityUsd": 10207.940910261055
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "35aFe6FhR7CnbLJE5ma8c93YJ2pkrURCTYv2GvVTAack",
+          "name": "Solana / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 1564615886.6907,
+          "base": {
+            "address": "6Dyz9eEBoQaXMcU3SNhAva1rZ1EsfjADsaYJFMGnK52G",
+            "symbol": "Solana",
+            "balance": 20997765.60765,
+            "liquidityUsd": 1564607793.646301
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 8066.348228,
+            "liquidityUsd": 8093.044394034307
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "HJF6X1ep2QGh9jXsidAJssAs6CmxxzRyqJDu1LPHxvmG",
+          "name": "HYPE / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 1458551045.2254,
+          "base": {
+            "address": "HBcEPw24UbiJ6qsFDLsFfUDVq7TyoYurhpZRXZKAEFAL",
+            "symbol": "HYPE",
+            "balance": 20997160.366696,
+            "liquidityUsd": 1458542976.5905304
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 8056.308529,
+            "liquidityUsd": 8068.6348701942225
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "7A1oEJnZeVX1RSBuq5TePjsywmbniJoniwtt7jFawfVM",
+          "name": "STELLAR / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 1335743575.0753,
+          "base": {
+            "address": "7bNRkqwEM7wozoQRxRQtR21gxQLCxREHZwSjiwR2ox2b",
+            "symbol": "STELLAR",
+            "balance": 9998331630.16679,
+            "liquidityUsd": 1335723306.7736259
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 20173.997933,
+            "liquidityUsd": 20268.301673269285
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "Ernvpvj4J4KUcxQ4jnRq7qdpfw8sGXotFryNT8Yib3Bx",
+          "name": "STELLAR / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 1222408973.0267,
+          "base": {
+            "address": "7bi3AUGx24LacJPe97UKNgaR2QL6refBCrRTWEhmeXLM",
+            "symbol": "STELLAR",
+            "balance": 9994427008.37225,
+            "liquidityUsd": 1222338862.5642393
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 69994.097528,
+            "liquidityUsd": 70110.46246353499
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "HHGFt2PMkYPWHmQZrkSKVvST6ZqHBsUJSpBVAxsXLykv",
+          "name": "STELLAR / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 1191142270.9214,
+          "base": {
+            "address": "8cKitRJpACAsw8kpHP2NhGGRrLU7vvUabCSfzKyxpXLM",
+            "symbol": "STELLAR",
+            "balance": 9994916604.67848,
+            "liquidityUsd": 1191132231.014048
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 10025.45467,
+            "liquidityUsd": 10039.90735397822
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "87nZScxSU4ZDrWBpztvv3UaUnJzNxigHzAmFgBUXm5qh",
+          "name": "STELLAR / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 1187179776.5249,
+          "base": {
+            "address": "3udGQ89eou5CQLP1gcEjSwhmuTKXSsL9h4V8H9GgjXLM",
+            "symbol": "STELLAR",
+            "balance": 9995001775.52377,
+            "liquidityUsd": 1187179776.4819198
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 0.043022,
+            "liquidityUsd": 0.04297850385568166
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "6XBYZTGMVRbn9F8jAhZUxy4k5PLmB2HTTxgMZXVZZvcn",
+          "name": "MONERO / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 876877740.2957,
+          "base": {
+            "address": "523QhaYRy7zHXMcmWhzVgHdXUKepwsYFRw2LL7grEvWB",
+            "symbol": "MONERO",
+            "balance": 2699843.70337,
+            "liquidityUsd": 876827141.0958644
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 50418.446499,
+            "liquidityUsd": 50599.199836157226
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "27d39pGpojuUEVaV25YNdr2uJQymWyBDy1JSy9gs6a2L",
+          "name": "MONERO / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 792628475.678,
+          "base": {
+            "address": "5m9QgtDpZL9KYPcW88JTu5zwkM9wuHKvunmrGtKQPZ34",
+            "symbol": "MONERO",
+            "balance": 2699829.106178,
+            "liquidityUsd": 792577929.0993166
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 50506.018114,
+            "liquidityUsd": 50546.578684592714
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "CDmE1xcKpLmjW3whanMkJH1UqLyuTJ3bZYncke6vuq4J",
+          "name": "MONERO / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 788941591.4595,
+          "base": {
+            "address": "2EKkmbKfaZdnADg2SnySpJhwm3ck9VHZM5qaKGv9KzCg",
+            "symbol": "MONERO",
+            "balance": 2699999.992476,
+            "liquidityUsd": 788941408.3963922
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 182.736221,
+            "liquidityUsd": 183.06310814152909
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "4g3D7t7GvgejDwUGn61DwrtZiHuH7htZ2PPy6Jx5s8jr",
+          "name": "MONERO / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 787370360.9688,
+          "base": {
+            "address": "D5JB24S3AfYXvEX92eWtg4Wkv5PE52gpj8nG6YMNxbRC",
+            "symbol": "MONERO",
+            "balance": 2699999.999977,
+            "liquidityUsd": 787370209.2334993
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 151.763555,
+            "liquidityUsd": 151.73530025582195
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+          "name": "SOL / USDC",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 14752430.4047,
+          "base": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 185531.038710204,
+            "liquidityUsd": 11659488.137019144
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 3088010.707241,
+            "liquidityUsd": 3092942.2676808555
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        }
+      ],
+      "headlineReserveUsd": 45470684606.57662,
+      "usdcSellDepthUsd": 0
+    },
+    {
+      "coinId": "wrapped-solana",
+      "symbol": "WSOL",
+      "mint": "So11111111111111111111111111111111111111112",
+      "role": "sol",
+      "pools": [
+        {
+          "address": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+          "name": "SOL / USDC",
+          "dexId": "raydium",
+          "concentrated": false,
+          "reserveUsd": 9901238.0862,
+          "base": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 79166.014009918,
+            "liquidityUsd": 4956013.1123317545
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 4956013.112718,
+            "liquidityUsd": 4945224.973868262
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": true,
+          "usdcCounterUsd": 4945224.973868262
+        },
+        {
+          "address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+          "name": "SOL / USDC",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 14752430.4047,
+          "base": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 185531.038710204,
+            "liquidityUsd": 11659488.137019144
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 3088010.707241,
+            "liquidityUsd": 3092942.2676808555
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": true,
+          "usdcCounterUsd": 3092942.2676808555
+        },
+        {
+          "address": "5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6",
+          "name": "SOL / USDC",
+          "dexId": "meteora",
+          "concentrated": true,
+          "reserveUsd": 3603600.5592,
+          "base": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 29023.670388843,
+            "liquidityUsd": 1823355.2335746859
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 1777342.289745,
+            "liquidityUsd": 1780245.3256253118
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": true,
+          "usdcCounterUsd": 1780245.3256253118
+        },
+        {
+          "address": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
+          "name": "SOL / USDC",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 4899383.7091,
+          "base": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 62533.727957153,
+            "liquidityUsd": 3929744.6031935946
+          },
+          "quote": {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "symbol": "USDC",
+            "balance": 968055.322368,
+            "liquidityUsd": 969639.1059064075
+          },
+          "counterSide": "quote",
+          "counterIsUsdc": true,
+          "usdcCounterUsd": 969639.1059064075
+        },
+        {
+          "address": "HWwd82pM8UbLybbBMfCnBKJNikThREAF8nHTh9Jp9g8c",
+          "name": "MONERO / SOL",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 1997600238.1031,
+          "base": {
+            "address": "2HeAfXbSTiEhbW4ENtScdwYonXzf1CMt3NJQv4ZVtUg7",
+            "symbol": "MONERO",
+            "balance": 6469718.722899,
+            "liquidityUsd": 1997411553.0595434
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 3001.536149563,
+            "liquidityUsd": 188685.04355751592
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "9yHGU79kpoPjjtWhrbdtNNyyDj2nzBQYsVezh4q4G1Si",
+          "name": "MONERO / SOL",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 1990634490.5522,
+          "base": {
+            "address": "9scp5PpPmCiJyRPxwv8to8DfPDrkvPfJ92JVum9AozHq",
+            "symbol": "MONERO",
+            "balance": 6469710.707596,
+            "liquidityUsd": 1990446137.960842
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 3005.824180059,
+            "liquidityUsd": 188352.59135950275
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "3Hs75kjRUiULNiVnMp1VhSQA9ff48uye6sTMgnRVhLEM",
+          "name": "MONERO / SOL",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 1934548230.154,
+          "base": {
+            "address": "ACoY7sMsudK16wfQaiJUidvwE8x5nWTXZGZGHUpdS4hM",
+            "symbol": "MONERO",
+            "balance": 6470324.126172,
+            "liquidityUsd": 1934548229.558798
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 0.009470201,
+            "liquidityUsd": 0.5952049410812266
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "Hoa2tCQvUKQQHyPEtopNZw8ME62fBDkekXwwbWvYQTC",
+          "name": "MONERO / SOL",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 1830122300.093,
+          "base": {
+            "address": "FcpfwbybvnB9eofCdcJtpQBK82FBDxGcAXFUVZGMvvCy",
+            "symbol": "MONERO",
+            "balance": 6469640.017617,
+            "liquidityUsd": 1829927636.133924
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 3103.643002979,
+            "liquidityUsd": 194663.95907760682
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "E9rK6DD3houNhRzZVxLXPURnxGtpVfu9Pmhib9ikKmHK",
+          "name": "Blip / SOL",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 1318820501.8401,
+          "base": {
+            "address": "AerfnMEcQoDUwwiM5nzvvUAWBWvfwwfj17ameCEY4F6d",
+            "symbol": "Blip",
+            "balance": 99970020303.6625,
+            "liquidityUsd": 1318820501.400457
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 0.00699794,
+            "liquidityUsd": 0.4396418791968338
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "AEEgRhhrLySNQ8mnhjuM14MWH43nKcATSyEZc4QYRnNL",
+          "name": "MONERO / SOL",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 1192945625.4468,
+          "base": {
+            "address": "2CoAgxvvWSwBDYfKoGGThV17DBLV3YgaBE2aXnX8ignJ",
+            "symbol": "MONERO",
+            "balance": 3500326.102474,
+            "liquidityUsd": 1192945625.3398895
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 0.001700056,
+            "liquidityUsd": 0.10690915397881878
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "HDBf66r3gr4hJ5pfamH7iTyxwUuPbUfXidFBw4j1sXKK",
+          "name": "MONERO / SOL",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 992498235.3485,
+          "base": {
+            "address": "4VGszAoUwTqGqbf7usctvcJhrddE8GM8xGnzzUGqwz2n",
+            "symbol": "MONERO",
+            "balance": 3500325.29758,
+            "liquidityUsd": 992498235.3062167
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 0.000672675,
+            "liquidityUsd": 0.042285790114971473
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "3KXuv91j2EcrgvG4QZAEHeWMGMcJZMLG5tvuqucyS1mh",
+          "name": "INFINITE / SOL",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 151895585.7497,
+          "base": {
+            "address": "GgUmWH65cDkGQuBSxzBJMrgha5vzBDdsU5VqSQ52nMm7",
+            "symbol": "INFINITE",
+            "balance": 964679166.622059,
+            "liquidityUsd": 151895512.28108376
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 1.17135374,
+            "liquidityUsd": 73.46861616711222
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "AkAwBtmXDmnwE8cHKHS7JNC9BGNRiTmUe39USCV2efEv",
+          "name": "USOV / SOL",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 131686328.8321,
+          "base": {
+            "address": "8GsdtfuFA73y9rUPvxQxT11ZfZ755v8xyRbJEb4KfMF3",
+            "symbol": "USOV",
+            "balance": 9969042465.90241,
+            "liquidityUsd": 131673719.32926884
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 200.5056,
+            "liquidityUsd": 12609.502831250456
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "2MbzBGdxb1cZJcGQVXc6cUUfXLc4xeoT9C44JEJoubSR",
+          "name": "USOV / SOL",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 131526145.7203,
+          "base": {
+            "address": "Ae92E2BkGCSmATaThibmqrPcwtyvp2ZJn3wJvLe4t365",
+            "symbol": "USOV",
+            "balance": 9970004851.91536,
+            "liquidityUsd": 131526145.7134764
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 0.00010861,
+            "liquidityUsd": 0.006823378753403219
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "6wD3ebAfdQ7KDxxBFxQYhseA9bodzxLL4C3hMbftbHj7",
+          "name": "QRL / SOL",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 15305494.0493,
+          "base": {
+            "address": "13d8V44pFrivhup9Hh22o8irrJUWxna3XBmuq4YLGqLV",
+            "symbol": "QRL",
+            "balance": 969209080.397859,
+            "liquidityUsd": 15292908.077034254
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 200.22594269,
+            "liquidityUsd": 12585.972265752762
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "CkLrK6jSHpDg8WCbwDcRhrtNHxHjU9oomtzpWhx3Z2tL",
+          "name": "クマ / SOL",
+          "dexId": "raydium-clmm",
+          "concentrated": true,
+          "reserveUsd": 12775562.4631,
+          "base": {
+            "address": "Cqd1rpxM5aU5Z8CqG366Q3XXEiFJjNmi7WCXXCky5JAS",
+            "symbol": "クマ",
+            "balance": 970014316.858522,
+            "liquidityUsd": 12775562.233268283
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 0.003664343,
+            "liquidityUsd": 0.22983168976722948
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "AUehrmuCrTBtNg7iqjjtb4FWSFeQdJeM3GjK7BVnp6WK",
+          "name": "FIGHT / SOL",
+          "dexId": "pumpswap",
+          "concentrated": false,
+          "reserveUsd": 7177091.0105,
+          "base": {
+            "address": "HS66XCP3VjP1KCMHH2ZQNyqZBevQtojNAqXncHfGHMMR",
+            "symbol": "FIGHT",
+            "balance": 2130516.910873,
+            "liquidityUsd": 7177091.010499916
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 1e-9,
+            "liquidityUsd": 6.282447109410018e-8
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "CeaZcxBNLpJWtxzt58qQmfMBtJY8pQLvursXTJYGQpbN",
+          "name": "cbBTC / SOL",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 4057474.2387,
+          "base": {
+            "address": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+            "symbol": "cbBTC",
+            "balance": 49.73713694,
+            "liquidityUsd": 2385520.794429058
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 26634.097466625,
+            "liquidityUsd": 1671953.4442709414
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+          "name": "WETH / SOL",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 3516060.7619,
+          "base": {
+            "address": "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs",
+            "symbol": "WETH",
+            "balance": 782.98976354,
+            "liquidityUsd": 1174185.2281894328
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 37266.319777911,
+            "liquidityUsd": 2341875.533710564
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        },
+        {
+          "address": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+          "name": "ZEC / SOL",
+          "dexId": "orca",
+          "concentrated": true,
+          "reserveUsd": 2759451.7817,
+          "base": {
+            "address": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+            "symbol": "ZEC",
+            "balance": 1832.56703494,
+            "liquidityUsd": 1520863.959157534
+          },
+          "quote": {
+            "address": "So11111111111111111111111111111111111111112",
+            "symbol": "SOL",
+            "balance": 19674.902859731,
+            "liquidityUsd": 1238587.822542466
+          },
+          "counterSide": "base",
+          "counterIsUsdc": false,
+          "usdcCounterUsd": 0
+        }
+      ],
+      "headlineReserveUsd": 11751025468.904202,
+      "usdcSellDepthUsd": 10788051.673080837
+    }
+  ]
+}

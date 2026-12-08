@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-07T10:21:51.342Z",
+  "source": {
+    "provider": "CoinGecko API",
+    "endpoints": [
+      "/coins/categories/list",
+      "/coins/markets?category=tokenized-gold",
+      "/coins/list?include_platform=true",
+      "/coins/{id}",
+      "/onchain/networks/solana/tokens/{mint}"
+    ],
+    "note": "Mints come only from CoinGecko platform data; onchainIdMatches cross-checks GeckoTerminal’s coingecko_coin_id."
+  },
+  "attribution": {
+    "text": "Data by CoinGecko API",
+    "url": "https://www.coingecko.com/en/api"
+  },
+  "kind": "mints",
+  "goldCategoryId": "tokenized-gold",
+  "goldCoinsChecked": 23,
+  "mints": [
+    {
+      "coinId": "gold-token-sa-dgld-tokenized-gold",
+      "symbol": "DGLD",
+      "name": "Digital Gold",
+      "mint": "dg1dmo6NZNagkwB6EAfUeaco6CFXFLRhb1KCrsqXTVz",
+      "decimals": 9,
+      "role": "gold",
+      "onchainIdMatches": true
+    },
+    {
+      "coinId": "jp-gold-coin",
+      "symbol": "JPGC",
+      "name": "JP Gold Coin",
+      "mint": "JPGCPKWfGCEMRraSKhsCcn1qvs7qVaLjmq6ihveXn62",
+      "decimals": 8,
+      "role": "gold",
+      "onchainIdMatches": true
+    },
+    {
+      "coinId": "matrixdock-gold",
+      "symbol": "XAUM",
+      "name": "Matrixdock Gold",
+      "mint": "5aLhp9VnUEKcsdtkfsf2DUgpJfomx7GmYVny24dHUZoB",
+      "decimals": 9,
+      "role": "gold",
+      "onchainIdMatches": true
+    },
+    {
+      "coinId": "pax-gold",
+      "symbol": "PAXG",
+      "name": "PAX Gold",
+      "mint": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+      "decimals": 6,
+      "role": "gold",
+      "onchainIdMatches": true
+    },
+    {
+      "coinId": "tether-gold-tokens",
+      "symbol": "XAUT0",
+      "name": "Tether Gold Tokens",
+      "mint": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+      "decimals": 6,
+      "role": "gold",
+      "onchainIdMatches": true
+    },
+    {
+      "coinId": "vnx-gold",
+      "symbol": "VNXAU",
+      "name": "VNX Gold",
+      "mint": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+      "decimals": 9,
+      "role": "gold",
+      "onchainIdMatches": true
+    },
+    {
+      "coinId": "usd-coin",
+      "symbol": "USDC",
+      "name": "USDC",
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "decimals": 6,
+      "role": "usdc",
+      "onchainIdMatches": true
+    },
+    {
+      "coinId": "wrapped-solana",
+      "symbol": "WSOL",
+      "name": "Wrapped SOL",
+      "mint": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "role": "sol",
+      "onchainIdMatches": true
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-07T10:21:51.342Z",
+  "source": {
+    "provider": "CoinGecko API",
+    "endpoints": [
+      "/simple/price",
+      "/exchange_rates"
+    ]
+  },
+  "attribution": {
+    "text": "Data by CoinGecko API",
+    "url": "https://www.coingecko.com/en/api"
+  },
+  "kind": "prices",
+  "prices": {
+    "usd-coin": {
+      "ngn": 1364.73,
+      "usd": 0.999814,
+      "lastUpdatedAt": "2026-12-07T10:21:53.000Z"
+    },
+    "pax-gold": {
+      "ngn": 5122932,
+      "usd": 3753.12,
+      "lastUpdatedAt": "2026-12-07T10:21:53.000Z"
+    },
+    "tether-gold": {
+      "ngn": 5119827,
+      "usd": 3750.84,
+      "lastUpdatedAt": "2026-12-07T10:21:53.000Z"
+    },
+    "solana": {
+      "ngn": 85584,
+      "usd": 62.7,
+      "lastUpdatedAt": "2026-12-07T10:21:53.000Z"
+    },
+    "gold-token-sa-dgld-tokenized-gold": {
+      "ngn": 5161134,
+      "usd": 3781.11,
+      "lastUpdatedAt": "2026-12-07T10:21:53.000Z"
+    },
+    "jp-gold-coin": {
+      "ngn": 178541,
+      "usd": 130.8,
+      "lastUpdatedAt": "2026-07-28T21:51:10.000Z"
+    },
+    "matrixdock-gold": {
+      "ngn": 5152633,
+      "usd": 3774.88,
+      "lastUpdatedAt": "2026-12-07T10:21:53.000Z"
+    },
+    "tether-gold-tokens": {
+      "ngn": 5116454,
+      "usd": 3748.37,
+      "lastUpdatedAt": "2026-12-07T10:21:53.000Z"
+    },
+    "vnx-gold": {
+      "ngn": 163829,
+      "usd": 120.02,
+      "lastUpdatedAt": "2026-12-07T10:21:53.000Z"
+    },
+    "wrapped-solana": {
+      "ngn": 85505,
+      "usd": 62.64,
+      "lastUpdatedAt": "2026-12-07T10:21:53.000Z"
+    }
+  },
+  "ngnPerUsd": 1364.980003283476
+}

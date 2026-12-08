@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-07T10:21:51.342Z",
+  "source": {
+    "provider": "CoinGecko API",
+    "endpoints": [
+      "(see individual files)"
+    ]
+  },
+  "attribution": {
+    "text": "Data by CoinGecko API",
+    "url": "https://www.coingecko.com/en/api"
+  },
+  "kind": "manifest",
+  "history": [
+    {
+      "coinId": "usd-coin",
+      "file": "history/usd-coin.ngn.json",
+      "earliestDate": "2018-10-04",
+      "latestDate": "2026-12-07",
+      "pointCount": 2987
+    },
+    {
+      "coinId": "pax-gold",
+      "file": "history/pax-gold.ngn.json",
+      "earliestDate": "2019-09-15",
+      "latestDate": "2026-12-07",
+      "pointCount": 2641
+    },
+    {
+      "coinId": "tether-gold",
+      "file": "history/tether-gold.ngn.json",
+      "earliestDate": "2020-01-25",
+      "latestDate": "2026-12-07",
+      "pointCount": 2509
+    },
+    {
+      "coinId": "solana",
+      "file": "history/solana.ngn.json",
+      "earliestDate": "2020-04-10",
+      "latestDate": "2026-12-07",
+      "pointCount": 2433
+    }
+  ],
+  "live": {
+    "prices": "live/prices.json",
+    "mints": "live/mints.json",
+    "pools": "live/pools.json"
+  }
+}
