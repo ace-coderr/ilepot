@@ -15,7 +15,7 @@ zod schemas (`src/data`), and the same pure verifier (`src/lib/verify.ts`) behin
 
 ## Setup from a clean clone
 
-Node 20.12 or later.
+Node 24 (or 22.22 or later; not 23 or 25), as for the site.
 
 ```sh
 git clone https://github.com/ace-coderr/ilepot.git

@@ -5,7 +5,7 @@
   "description": "Naira bill planner on Solana: backtests saving for a naira bill in cash, USDC, tokenized gold or SOL using CoinGecko NGN history.",
   "type": "module",
   "engines": {
-    "node": ">=20.12"
+    "node": "^22.22.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
     "dev": "vite",
