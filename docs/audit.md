@@ -421,8 +421,9 @@ The hub checks (`npx tsx scripts/ui-check.ts hub`, also part of `npm run check:u
   graphic's edge; every node's card opened and checked to stay inside the graphic; page checked for sideways
   scroll. All six widths pass (rings at 768 px and up, labelled bars at 390 and 360).
 * Because the ring orbits, one snapshot in time is not enough. `hub-geometry.test.ts` sweeps every 1° of orbit at
-  stage widths 520, 640 and 820 px for the live snapshot, the extreme case above, one token, and nine tokens with
-  the longest subtitles. No overlap or overflow. The first geometry (720 × 640, ring radius 188) failed this sweep
+  stage widths 520, 640 and 820 px for a committed sample with the snapshot's shapes, the live snapshot when it is
+  present (it is not committed, so CI runs the sample), the extreme case above, one token, and nine tokens with the
+  longest subtitles. No overlap or overflow. The first geometry (720 × 640, ring radius 188) failed this sweep
   ("SOL label outside" from 130° at 520 px); the viewBox was widened to 760 × 680 with a 180 radius and the pause
   button moved below the graphic.
 
@@ -446,7 +447,8 @@ The hub checks (`npx tsx scripts/ui-check.ts hub`, also part of `npm run check:u
 Full suite on the final build: **128/128** (`npm run check:ui`: both tiers, keyboard focus and AA contrast on every
 route, console, 404s, overflow, wallet paths and the 41 hub checks; the two older orbit checks were folded into the
 hub checks). One earlier run failed "hero fades in" and "nav indicator slides" with only 5 timer samples in 2.5 s
-(a starved headless timer); the rerun passed both with 88 samples. Unit tests: 115/115.
+(a starved headless timer); the rerun passed both with 88 samples. Unit tests: 117/117 with the live snapshot
+present (115 and one skipped without it, as in CI).
 
 ### 11.4 First download of the landing page
 

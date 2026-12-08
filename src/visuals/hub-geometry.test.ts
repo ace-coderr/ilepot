@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { mintDepths, type MintDepth } from '../lib/derive';
@@ -60,7 +60,11 @@ function sweep(nodes: HubNode[]): string[] {
   return [...found].slice(0, 12);
 }
 
-const live = mintDepths(poolsFileSchema.parse(JSON.parse(readFileSync(join(import.meta.dirname, '../../data/live/pools.json'), 'utf8'))));
+// The live snapshot is not committed (CI fetches it after the unit tests), so the ring is tested on a sample with
+// the same shapes (an issuer-managed token, a token with no pool, SOL, the longest labels), and on the live file too
+// when it is present.
+const LIVE = join(import.meta.dirname, '../../data/live/pools.json');
+const live = existsSync(LIVE) ? mintDepths(poolsFileSchema.parse(JSON.parse(readFileSync(LIVE, 'utf8')))) : null;
 
 function depth(over: Partial<MintDepth>): MintDepth {
   return {
@@ -79,28 +83,45 @@ function depth(over: Partial<MintDepth>): MintDepth {
   };
 }
 
+const sample = (): MintDepth[] => [
+  depth({ coinId: 'dgld', symbol: 'DGLD', usdcDepthUsd: 1_311_264, usdcPools: 3, issuerManaged: 'one provider' }),
+  depth({ coinId: 'jpgc', symbol: 'JPGC', usdcDepthUsd: 0 }),
+  depth({ coinId: 'xaum', symbol: 'XAUM', usdcDepthUsd: 45_704, usdcPools: 1 }),
+  depth({ coinId: 'paxg', symbol: 'PAXG', usdcDepthUsd: 42_650, usdcPools: 3 }),
+  depth({ coinId: 'xaut0', symbol: 'XAUT0', usdcDepthUsd: 6_516, usdcPools: 2 }),
+  depth({ coinId: 'vnxau', symbol: 'VNXAU', usdcDepthUsd: 168_030, usdcPools: 2 }),
+  depth({ coinId: 'usdc', symbol: 'USDC', role: 'usdc' }),
+  depth({ coinId: 'wsol', symbol: 'WSOL', role: 'sol', usdcDepthUsd: 10_788_052, usdcPools: 4 }),
+];
+
 describe('exit hub geometry', () => {
-  it('sizes nodes and lines on the log scale, deepest gold at the top then clockwise, SOL apart', () => {
-    const nodes = layout(live);
-    const gold = nodes.filter((n) => n.d.role === 'gold');
-    expect(gold.map((n) => n.d.usdcDepthUsd)).toEqual([...gold.map((n) => n.d.usdcDepthUsd)].sort((a, b) => b - a));
-    expect(gold[0]!.base).toBeCloseTo(-Math.PI / 2);
-    for (let i = 1; i < gold.length; i++) expect(gold[i]!.base).toBeGreaterThan(gold[i - 1]!.base);
-    const sol = nodes.find((n) => n.d.role === 'sol')!;
-    expect(sol.sub).toBe('wrapped SOL pool');
-    expect(sol.base).toBeGreaterThan(gold.at(-1)!.base + (30 * Math.PI) / 180);
-    const deepest = nodes.reduce((a, b) => (b.d.usdcDepthUsd > a.d.usdcDepthUsd ? b : a));
-    expect(deepest.r).toBe(NODE_MAX);
-    expect(deepest.weight).toBe(LINE_MAX);
-    const shallowest = nodes.filter((n) => n.t !== null).reduce((a, b) => (b.d.usdcDepthUsd < a.d.usdcDepthUsd ? b : a));
-    expect(shallowest.r).toBe(NODE_MIN);
-    expect(shallowest.weight).toBe(LINE_MIN);
-    expect(nodes.filter((n) => n.t === null).every((n) => n.dashed && n.sub === 'no USDC pool')).toBe(true);
-    expect(nodes.find((n) => n.d.usdcDepthUsd > 0 && n.d.issuerManaged)?.dashed).toBe(true);
+  const cases: Array<[string, MintDepth[]]> = [['sample', sample()], ...(live ? [['live snapshot', live] as [string, MintDepth[]]] : [])];
+  it.each(cases)('%s: log-scaled nodes and lines, deepest gold at the top then clockwise, SOL apart', (_name, depths) => {
+    const nodes = layout(depths);
+      const gold = nodes.filter((n) => n.d.role === 'gold');
+      expect(gold.map((n) => n.d.usdcDepthUsd)).toEqual([...gold.map((n) => n.d.usdcDepthUsd)].sort((a, b) => b - a));
+      expect(gold[0]!.base).toBeCloseTo(-Math.PI / 2);
+      for (let i = 1; i < gold.length; i++) expect(gold[i]!.base).toBeGreaterThan(gold[i - 1]!.base);
+      const sol = nodes.find((n) => n.d.role === 'sol')!;
+      expect(sol.sub).toBe('wrapped SOL pool');
+      expect(sol.base).toBeGreaterThan(gold.at(-1)!.base + (30 * Math.PI) / 180);
+      const deepest = nodes.reduce((a, b) => (b.d.usdcDepthUsd > a.d.usdcDepthUsd ? b : a));
+      expect(deepest.r).toBe(NODE_MAX);
+      expect(deepest.weight).toBe(LINE_MAX);
+      const shallowest = nodes.filter((n) => n.t !== null).reduce((a, b) => (b.d.usdcDepthUsd < a.d.usdcDepthUsd ? b : a));
+      expect(shallowest.r).toBe(NODE_MIN);
+      expect(shallowest.weight).toBe(LINE_MIN);
+      expect(nodes.filter((n) => n.t === null).every((n) => n.dashed && n.sub === 'no USDC pool')).toBe(true);
+      expect(nodes.find((n) => n.d.usdcDepthUsd > 0 && n.d.issuerManaged)?.dashed).toBe(true);
+    },
+  );
+
+  it('the sample never overlaps or overflows, at any orbit angle or stage width', () => {
+    expect(sweep(layout(sample()))).toEqual([]);
   });
 
-  it('the live snapshot never overlaps or overflows, at any orbit angle or stage width', () => {
-    expect(sweep(layout(live))).toEqual([]);
+  it.skipIf(!live)('the live snapshot never overlaps or overflows, at any orbit angle or stage width', () => {
+    expect(sweep(layout(live!))).toEqual([]);
   });
 
   it('holds for one token, and for $50M next to $5 next to a token with no pool', () => {
