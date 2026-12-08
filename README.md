@@ -76,21 +76,28 @@ npm run mcp:start
 ## Environment variables
 
 None are needed to run, test or build the site, or to run the MCP server. They are listed in
-[`.env.example`](.env.example). The scripts read a local, gitignored `.env`, and Vite reads the `VITE_` ones from it.
+[`.env.example`](.env.example). A local, gitignored `.env` is read by `snapshot`, `verify:cg` and `audit:spotcheck`, and
+by Vite for the `VITE_` ones. Set the others in the shell.
 
 | Variable | Read by | Purpose |
 |---|---|---|
 | `COINGECKO_API_KEY` | `snapshot`, `verify:cg`, `audit:spotcheck`, `scan:secrets` | CoinGecko Pro key. **In CI it exists only as an Actions secret.** Never in the browser bundle |
 | `VITE_SOLANA_RPC_DEVNET` | the site build | Optional keyless public devnet RPC. Keyed URLs are ignored |
-| `VITE_SOLANA_RPC_MAINNET` | the site build | Optional keyless public mainnet RPC. The live site sets it as a repository variable |
+| `VITE_SOLANA_RPC_MAINNET` | the site build | Optional keyless public mainnet RPC. The live site sets it as a repository variable, not a secret |
 | `ILEPOT_LIVE_BASE` | `fetch:live` | Where to download the live snapshot from. Default: the deployed site |
-| `ILEPOT_DATA_DIR` | MCP server | Read the snapshot from this folder |
+| `ILEPOT_DATA_DIR` | MCP server | Read the snapshot from this local folder |
 | `ILEPOT_DATA_URL` | MCP server | Read the snapshot from this plain https URL instead of the deployed site |
-| `ILEPOT_MAX_AGE_HOURS` | MCP server | Refuse snapshots older than this. Default 48 |
-| `ILEPOT_MCP_LIVE`, `ILEPOT_MCP_PRINT` | `mcp:test` | Run the opt-in live test; print its outputs |
+| `ILEPOT_MAX_AGE_HOURS` | MCP server | Refuse snapshots older than this many hours. Default 48 |
+| `ILEPOT_MCP_LIVE` | `mcp:test` | Set to 1 to run the opt-in live test |
+| `ILEPOT_MCP_PRINT` | `mcp:test` | Set to 1 to print the live test's tool outputs |
 | `E2E_WAIT_SECONDS` | `devnet:e2e` | How long to wait for the throwaway payer to be funded |
 | `CHROME` | `check:ui`, `icons` | Path to Chrome or Chromium if it is not found |
-| `WIDTHS`, `STATES`, `ROUTES`, `TIER`, `CLIP`, `OPEN` | `ui-check.ts shots` | Which screenshots to take |
+| `WIDTHS` | `ui-check.ts shots` | Screenshot widths |
+| `STATES` | `ui-check.ts shots` | Screenshot states |
+| `ROUTES` | `ui-check.ts shots` | Screenshot routes |
+| `TIER` | `ui-check.ts shots` | Motion tier, `full` or `soft` |
+| `CLIP` | `ui-check.ts shots` | Selector to clip each screenshot to |
+| `OPEN` | `ui-check.ts shots` | Selector to click before each screenshot |
 
 ## How the CoinGecko API is used
 
