@@ -12,6 +12,15 @@ Data by [CoinGecko API](https://www.coingecko.com/en/api).
 
 Entry for **Long Tail (Superteam Earn × CoinGecko API)**.
 
+| | |
+|---|---|
+| ![Landing page: the headline and the start of the example-bill dashboard](docs/screenshots/01-landing.png) | ![History Lab: the example bill, the cover-rate gauge and the outcome statistics](docs/screenshots/02-history-lab.png) |
+| **Landing** | **History Lab:** the backtest of the example bill |
+| ![Plan: the monthly amount for 90% cover for each option, as bars and a table](docs/screenshots/03-plan.png) | ![Exit Check: USDC-side depth per verified mint with live Jupiter quotes](docs/screenshots/04-exit-check.png) |
+| **Plan:** the monthly amount for 90% cover | **Exit Check:** USDC-side depth, with live quotes |
+
+Screenshots from the live site at 1440×900 with no wallet connected.
+
 ## What it does not do
 
 * **It is not financial advice.** It is an educational planning tool.
