@@ -23,7 +23,8 @@ Entry for **Long Tail (Superteam Earn × CoinGecko API)**, Trading & Financial M
 | Hourly snapshot → build → GitHub Pages deploy | Built |
 | Planner interface (`src/app`, `src/pages`, `src/components`, `src/visuals`, `src/lib`) | Built, tested, audited ([docs/audit.md](docs/audit.md) §7) |
 | Solana layer (`src/solana`, `src/lib/verify.ts`, `src/lib/pot.ts`): Wallet Standard connect, verified balances, devnet pots, Solana Pay, on-chain verification, live exit quotes | Built, unit-tested, browser-tested, audited ([docs/audit.md](docs/audit.md) §9). Devnet funding only; mainnet is read-only and mainnet funding is off |
-| Devnet end-to-end proof (`npm run devnet:e2e`) | Script built; **no proof yet**: the public devnet faucet is closed to scripts (HTTP 410). See [How Solana is used](#how-solana-is-used) |
+| Devnet end-to-end proof (`npm run devnet:e2e`) | Passed on 7 Dec 2026: seven real devnet transactions, each accepted or rejected as expected ([docs/devnet-proof.md](docs/devnet-proof.md)) |
+| Browser checks (`npm run check:ui`): both motion tiers, keyboard focus, AA contrast, console, 404s, overflow, wallet paths | Run in CI on every push ([docs/audit.md](docs/audit.md) §10) |
 
 ## Setup
 
@@ -70,6 +71,9 @@ and it never ships to the browser: the site is static and reads only pre-built J
 | `npm run audit:spotcheck` | Recomputes 5 backtest windows from CoinGecko's separate `/coins/{id}/history` endpoint and writes them into [docs/audit.md](docs/audit.md) |
 | `npm run scan:secrets -- dist` | Fails if any tracked file or the built bundle contains a CoinGecko-key-like token, a Solana private key or a keyed RPC URL |
 | `npm run devnet:e2e` | Sends real devnet instalments (correct and deliberately wrong) with throwaway in-memory keys, verifies them from the chain and writes `docs/devnet-proof.md` (written only by a successful run) |
+| `npm run check:ui` | Browser checks on the built site with a local Chrome (see [docs/audit.md](docs/audit.md) §10); `npx tsx scripts/ui-check.ts shots <dir>` saves screenshots of every page at six widths and four states |
+| `npm run size` | First-download size of the landing page from `dist/` |
+| `npm run icons` | Regenerates the favicon set and the social card in `public/` from the pot mark (needs a local Chrome) |
 | `npm run typecheck`, `npm test`, `npm run build` | The usual |
 
 ### Repository layout
