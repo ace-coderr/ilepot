@@ -15,6 +15,7 @@ import { contributionDates, planStatus, todayIso, type PlanStatus, type SavedPla
 import { fundingAssetFor } from '../lib/pot';
 import { CLUSTERS, shortAddress } from '../lib/solana-core';
 import { formatDate, formatNgn, formatPct } from '../lib/format';
+import { WalletNetworkTip } from '../components/WalletNetworkTip';
 import { runScenario, type AssetKey } from '../lib/scenario';
 
 function statusText(s: PlanStatus): string {
@@ -162,18 +163,21 @@ function ConnectionCard() {
         <span className="tag tag-dashed">{info.label}</span>
       </div>
       {session ? (
-        <p className="small" style={{ margin: 0 }}>
-          Connected: <strong>{session.name}</strong> <span className="mono">{shortAddress(session.address)}</span> on {cluster}.{' '}
-          <button type="button" className="btn btn-sm" onClick={openWallet}>
-            Manage
-          </button>
-        </p>
+        <>
+          <p className="small hold-line">
+            Connected: <strong>{session.name}</strong> <span className="mono">{shortAddress(session.address)}</span> on {cluster}.
+            <button type="button" className="btn btn-sm" onClick={openWallet}>
+              Manage
+            </button>
+          </p>
+          <WalletNetworkTip cluster={cluster} wallet={session.name} />
+        </>
       ) : (
         <div className="row" style={{ gap: 12 }}>
           <button type="button" className="btn btn-primary btn-sm" onClick={openWallet}>
             <IconWallet size={16} /> Connect wallet
           </button>
-          <span className="small muted">Needed to sign. To pay by Solana Pay QR instead, no browser wallet is needed.</span>
+          <span className="small muted">Needed to sign here. Paying by Solana Pay QR needs no browser wallet.</span>
         </div>
       )}
       <Holdings />
@@ -216,8 +220,8 @@ export default function PotPage() {
         </p>
         <Notice kind="warn" icon={<IconWallet size={18} />}>
           <strong>Devnet · test funds, no value.</strong> Funding works on devnet only{FEATURES.mainnetFunding ? '' : '; mainnet funding is off'}.
-          Gold plans stay plannable, but gold funding is mainnet-only and not enabled. IléPot has no backend and no custom program: it never
-          holds your funds.
+          Gold plans can be saved but not funded, because the gold tokens exist only on mainnet. IléPot has no backend and no custom
+          program: it never holds your funds.
         </Notice>
         {!fundingEnabled(cluster) && pots.length > 0 && (
           <Notice>The network pill is on mainnet (read-only). Your pots are on devnet; switch to devnet to fund them.</Notice>

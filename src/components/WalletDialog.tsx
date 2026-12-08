@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { CLUSTERS, shortAddress } from '../lib/solana-core';
 import { loadSolana, useSolana, type WalletSession } from '../app/solana';
-import { useMotionPref } from '../app/motion';
 import { Notice } from './chart-kit';
 import { IconClose, IconExternal, IconWallet } from './Icons';
+import { WalletNetworkTip } from './WalletNetworkTip';
 import '../styles/solana.css';
 
 /** True when the connected wallet lists the cluster's chain. */
@@ -15,8 +15,8 @@ type Found = { status: 'loading' } | { status: 'ok'; wallets: Array<{ name: stri
 
 /** Wallet picker and session panel. Lazy: loaded the first time it opens. */
 export default function WalletDialog() {
-  const { session, connecting, walletError, connect, disconnect, closeWallet, cluster } = useSolana();
-  const { reduced } = useMotionPref();
+  const { session, connecting, walletError, connect, cancelConnect, disconnect, closeWallet, cluster } = useSolana();
+  
   const [found, setFound] = useState<Found>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const panel = useRef<HTMLDivElement>(null);
@@ -74,7 +74,7 @@ export default function WalletDialog() {
     <div className="modal-scrim" onMouseDown={(e) => e.target === e.currentTarget && closeWallet()}>
       <div
         ref={panel}
-        className={`modal card card-pad stack${reduced ? '' : ' modal-in'}`}
+        className="modal card card-pad stack modal-in"
         role="dialog"
         aria-modal="true"
         aria-labelledby="wallet-title"
@@ -102,6 +102,7 @@ export default function WalletDialog() {
               <dt>Network</dt>
               <dd>{info.label}</dd>
             </dl>
+            <WalletNetworkTip cluster={cluster} wallet={session.name} />
             {!walletSupports(session, cluster) && (
               <Notice kind="warn">
                 {session.name} does not list {info.chain} among its networks. Balances are still read from IléPot’s own {cluster} RPC,
@@ -132,7 +133,7 @@ export default function WalletDialog() {
             <Notice kind="warn">No Solana wallet was found in this browser.</Notice>
             <ol className="small muted" style={{ margin: 0, paddingLeft: 18 }}>
               <li>Install a Solana wallet browser extension that supports the Wallet Standard (current Solana wallets do).</li>
-              <li>Switch it to devnet to try funding with test funds.</li>
+              <li>Switch it to devnet to try funding with test funds (in Phantom: Settings → Developer Settings → Testnet Mode).</li>
               <li>Reload this page, then press Connect wallet again.</li>
             </ol>
             <p className="small" style={{ margin: 0 }}>
@@ -162,6 +163,16 @@ export default function WalletDialog() {
               </li>
             ))}
           </ul>
+        )}
+        {connecting && !session && (
+          <div className="row" style={{ gap: 10, alignItems: 'center' }}>
+            <p className="small muted" style={{ margin: 0, flex: 1 }}>
+              Waiting for {connecting}. If its window did not open, click the {connecting} icon in your browser toolbar.
+            </p>
+            <button type="button" className="btn btn-sm" onClick={cancelConnect}>
+              Cancel
+            </button>
+          </div>
         )}
         <div aria-live="polite">{walletError && !session && <Notice kind="warn">{walletError}</Notice>}</div>
       </div>

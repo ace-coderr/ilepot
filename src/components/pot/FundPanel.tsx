@@ -2,12 +2,14 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { fundingEnabled, loadSolana, useSolana } from '../../app/solana';
 import { formatNgn } from '../../lib/format';
 import type { Pot, PotProgress } from '../../lib/pot';
-import { CLUSTERS, explorerTx, formatUnits, memoFor, shortAddress, solanaPayUrl } from '../../lib/solana-core';
+import { explorerTx, formatUnits, memoFor, shortAddress, solanaPayUrl } from '../../lib/solana-core';
 import { Notice } from '../chart-kit';
 import { Switch } from '../fields';
 import { IconAlert, IconCheck, IconExternal } from '../Icons';
+import { WalletNetworkTip } from '../WalletNetworkTip';
 import '../../styles/solana.css';
 
+const NET = { devnet: 'devnet', mainnet: 'mainnet' } as const;
 const Qr = lazy(() => import('../Qr'));
 
 type Flow =
@@ -82,12 +84,12 @@ export function FundPanel({ pot, progress, onFunded }: { pot: Pot; progress: Pot
     return (
       <div className="stack" style={{ gap: 12 }}>
         <Notice kind="warn">
-          This pot is on {CLUSTERS[pot.cluster].label}. The network pill is set to {CLUSTERS[cluster].label}, so funding is paused to
-          avoid paying on the wrong network.
+          <strong>Wrong network.</strong> This pot is on {NET[pot.cluster]}, but IléPot is set to {NET[cluster]}, so funding is paused to
+          avoid paying on the wrong network. Switch IléPot to {NET[pot.cluster]} below, and set your wallet to {NET[pot.cluster]} too.
         </Notice>
         <div className="row">
           <button type="button" className="btn btn-sm" onClick={() => setCluster(pot.cluster)}>
-            Switch to {pot.cluster}
+            Switch IléPot to {NET[pot.cluster]}
           </button>
         </div>
       </div>
@@ -148,7 +150,7 @@ export function FundPanel({ pot, progress, onFunded }: { pot: Pot; progress: Pot
       });
       if (stale()) return; // account changed while building
       setFlow({ s: 'signing' });
-      const sig = await sol.signAndSend(built.tx, pot.cluster, from);
+      const sig = await sol.signAndSend(built.tx, pot.cluster, from, () => !stale());
       startedWith.current = null;
       setFlow({ s: 'pending', sig });
       try {
@@ -220,10 +222,27 @@ export function FundPanel({ pot, progress, onFunded }: { pot: Pot; progress: Pot
           {pay ? 'Hide Solana Pay' : 'Solana Pay'}
         </button>
       </div>
+      {session && <WalletNetworkTip cluster={pot.cluster} wallet={session.name} />}
 
       <div aria-live="polite" className="stack" style={{ gap: 10 }}>
         {flow.s === 'checking' && <p className="status-line">Checking the network and your balance…</p>}
-        {flow.s === 'signing' && <p className="status-line">Approve the transaction in {session?.name ?? 'your wallet'}…</p>}
+        {flow.s === 'signing' && (
+          <div className="row" style={{ gap: 10, alignItems: 'center' }}>
+            <p className="status-line" style={{ margin: 0 }}>
+              Approve the {pot.cluster} transaction in {session?.name ?? 'your wallet'}…
+            </p>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => {
+                startedWith.current = null;
+                setFlow({ s: 'rejected', message: 'Cancelled in IléPot; nothing was sent from this page. Close the wallet window if it is still open.' });
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        )}
         {flow.s === 'pending' && (
           <p className="status-line">
             Pending: sent, waiting for confirmation.{' '}

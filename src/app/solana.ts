@@ -63,6 +63,8 @@ interface State {
 let state: State = { cluster: storedCluster(), session: null, connecting: null, walletError: null, walletOpen: false };
 const listeners = new Set<() => void>();
 let unsubAccount: (() => void) | null = null;
+/** Bumped by every connect and cancel, so a wallet answer that arrives after a cancel is ignored. */
+let connectRun = 0;
 
 function patch(p: Partial<State>): void {
   state = { ...state, ...p };
@@ -79,10 +81,15 @@ export function setCluster(c: ClusterId): void {
 }
 
 export async function connect(name: string, icon: string): Promise<boolean> {
+  const run = ++connectRun;
   patch({ walletError: null, connecting: name });
   try {
     const sol = await loadSolana();
     const { address, chains } = await sol.connect(name);
+    if (run !== connectRun) {
+      await sol.disconnect();
+      return false;
+    }
     unsubAccount?.();
     unsubAccount = sol.onAccountChange((next) => {
       if (next) patch({ session: state.session ? { ...state.session, address: next } : null });
@@ -91,9 +98,15 @@ export async function connect(name: string, icon: string): Promise<boolean> {
     patch({ session: { name, icon, address, chains }, connecting: null });
     return true;
   } catch (e) {
-    patch({ walletError: (e as Error).message, connecting: null });
+    if (run === connectRun) patch({ walletError: (e as Error).message, connecting: null });
     return false;
   }
+}
+
+/** Stops waiting for a wallet that has not answered (its window was closed or hidden). */
+export function cancelConnect(): void {
+  connectRun++;
+  patch({ connecting: null, walletError: null });
 }
 
 export async function disconnect(): Promise<void> {
@@ -106,7 +119,7 @@ export async function disconnect(): Promise<void> {
 export const openWallet = (): void => patch({ walletOpen: true });
 export const closeWallet = (): void => patch({ walletOpen: false });
 
-const actions = { setCluster, connect, disconnect, openWallet, closeWallet };
+const actions = { setCluster, connect, cancelConnect, disconnect, openWallet, closeWallet };
 
 function subscribe(l: () => void) {
   listeners.add(l);

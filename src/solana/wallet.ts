@@ -71,7 +71,7 @@ export class WalletRejected extends Error {}
 
 function rejection(e: unknown): Error {
   const msg = (e as Error)?.message ?? String(e);
-  if (/reject|denied|cancel|declin|user/i.test(msg)) return new WalletRejected('You rejected the request in your wallet. Nothing was sent.');
+  if (/reject|denied|cancel|declin/i.test(msg)) return new WalletRejected('You rejected the request in your wallet. Nothing was sent.');
   return new Error(`The wallet returned an error: ${msg.slice(0, 160)}`);
 }
 
@@ -129,8 +129,15 @@ export function connectedAddress(): string | null {
  * for `cluster`, so the transaction always lands on the cluster the page
  * shows, whatever network the wallet app is set to. Falls back to the
  * wallet's sign-and-send with an explicit chain when it cannot sign only.
+ * `stillWanted` is asked once the wallet has signed: if the page cancelled
+ * meanwhile, the signed transaction is dropped, never sent.
  */
-export async function signAndSend(tx: Transaction, cluster: ClusterId, expectedAddress: string): Promise<string> {
+export async function signAndSend(
+  tx: Transaction,
+  cluster: ClusterId,
+  expectedAddress: string,
+  stillWanted: () => boolean = () => true,
+): Promise<string> {
   if (!current) throw new Error('No wallet is connected.');
   if (current.account.address !== expectedAddress) throw new Error('The wallet account changed. Start the payment again.');
   const f = current.wallet.features as Partial<SolanaSignTransactionFeature & SolanaSignAndSendTransactionFeature>;
@@ -147,6 +154,7 @@ export async function signAndSend(tx: Transaction, cluster: ClusterId, expectedA
     } catch (e) {
       throw rejection(e);
     }
+    if (!stillWanted()) throw new WalletRejected('Cancelled in IléPot. The signed transaction was not sent.');
     return connectionFor(cluster).sendRawTransaction(signed, { preflightCommitment: 'confirmed', maxRetries: 3 });
   }
   if (f[SolanaSignAndSendTransaction]) {

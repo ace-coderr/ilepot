@@ -17,7 +17,7 @@ export function HoldLine() {
   const { state, retry } = useHoldings();
   if (!session) {
     return (
-      <p className="small muted" style={{ margin: 0 }}>
+      <p className="small muted hold-line">
         You hold: <button type="button" className="btn btn-sm" onClick={openWallet}>Connect wallet</button> to see your balances of the
         verified mints.
       </p>
