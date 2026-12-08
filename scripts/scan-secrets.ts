@@ -4,8 +4,8 @@
  * Fails (exit 1) if any scanned file contains a CoinGecko-key-like token
  * ("CG-" followed by a long token) or, when COINGECKO_API_KEY is set in the
  * environment, the literal key. Also fails on Solana secret keys (a JSON
- * array of 64 bytes, or a bare 86–88 character base58 string that is not part
- * of an explorer transaction link) and on keyed RPC URLs (an API key or token
+ * array of 64 bytes, or a base58 string that decodes to a 64-byte ed25519 seed
+ * followed by its own public key) and on keyed RPC URLs (an API key or token
  * in the URL). Scans git-tracked files plus any directories given (e.g.
  * dist/). Matches are reported by file and line, never printed.
  */
@@ -14,15 +14,10 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { CG_KEY_PATTERN } from './lib/files';
 import { looksKeyed } from '../src/lib/solana-core';
+import { hasBase58SecretKey } from './lib/secret-key';
 
 /** A Solana keypair file: a JSON array of exactly 64 byte values. */
 const KEYPAIR_JSON = /\[\s*(?:\d{1,3}\s*,\s*){63}\d{1,3}\s*\]/;
-/**
- * A 64-byte secret key in base58 (86–88 chars). Transaction signatures have
- * the same shape; they only appear here inside explorer links (after a "/"),
- * which the look-behind skips.
- */
-const BASE58_SECRET = /(?<![\w/])[1-9A-HJ-NP-Za-km-z]{86,88}(?!\w)/;
 /** RPC-looking URLs, checked with the same keyed-URL test the app uses. */
 const RPC_URL = /https?:\/\/[^\s"'`)<>]*(?:rpc|helius|alchemy|quiknode|quicknode|ankr|syndica|triton|chainstack)[^\s"'`)<>]*/gi;
 
@@ -33,7 +28,8 @@ const RPC_URL = /https?:\/\/[^\s"'`)<>]*(?:rpc|helius|alchemy|quiknode|quicknode
 function solanaFinding(line: string): string | null {
   if (line.includes('scan:secrets-ignore')) return null;
   if (KEYPAIR_JSON.test(line)) return 'possible Solana keypair (64-byte array)';
-  if (BASE58_SECRET.test(line)) return 'possible Solana secret key (base58)';
+  // Exact: transaction signatures have the same length but are not a seed and its public key.
+  if (hasBase58SecretKey(line)) return 'Solana secret key (base58)';
   for (const m of line.matchAll(RPC_URL)) if (looksKeyed(m[0])) return 'keyed RPC URL';
   return null;
 }
