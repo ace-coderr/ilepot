@@ -7,7 +7,7 @@ import { Card, Reveal } from '../app/motion';
 import { fundingEnabled, useSolana } from '../app/solana';
 import { usePots } from '../app/pots';
 import { useCreatePot } from '../app/useCreatePot';
-import { Notice } from '../components/chart-kit';
+import { ChartFoot, Notice } from '../components/chart-kit';
 import { IconExternal, IconWallet } from '../components/Icons';
 import { Holdings } from '../components/pot/Holdings';
 import { PotCard } from '../components/pot/PotCard';
@@ -259,6 +259,7 @@ export default function PotPage() {
             </div>
           </>
         ) : null}
+        {(pots.length > 0 || plans.length > 0) && <ChartFoot note="cover rates and instalment prices from the snapshot" />}
       </div>
     </div>
   );
