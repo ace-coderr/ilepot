@@ -13,3 +13,15 @@ keywords = ["cg-"]
 id = "solana-keypair-json"
 description = "Solana keypair file content (JSON array of 64 bytes)"
 regex = '''\[\s*(?:\d{1,3}\s*,\s*){63}\d{1,3}\s*\]'''
+
+# Two public Solana addresses that the MCP tests pass as `token:` (an unrelated
+# wallet address, and the VNXAU mint). They are public keys, not secrets; the
+# default generic-api-key rule flags them only because of the field name. The
+# allowance needs all three: this rule, this file, and these exact values.
+[[allowlists]]
+description = "Public Solana addresses passed as token inputs in the MCP tool tests"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^mcp/test/tools\.test\.ts$''']
+regexTarget = "secret"
+regexes = ['''^(?:4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R|9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R)$''']
