@@ -1,0 +1,209 @@
+/* Exit-liquidity hub. Loaded with the hub's own chunk, not the first download. */
+.hub {
+  margin: 0;
+}
+.hub-ring {
+  position: relative;
+}
+.hub-stage {
+  position: relative;
+  width: 100%;
+  margin-inline: auto;
+}
+.hub-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hub-svg .hub-sym {
+  fill: var(--text);
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+.hub-svg .hub-sub {
+  fill: var(--text-3);
+  font-style: italic;
+}
+.hub-svg .hub-val {
+  fill: var(--text-2);
+}
+.hub-svg .hub-centre-sym {
+  fill: var(--text-inverse);
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+.hub-svg .hub-centre-sub {
+  fill: #2a2a2a;
+}
+.hub-svg .hub-legend text {
+  fill: var(--text-2);
+}
+.hub-node-wrap {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.hub-node-btn {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1;
+  min-width: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+.hub-node-btn:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px rgba(5, 5, 5, 0.9);
+}
+.hub-card {
+  position: absolute;
+  z-index: 5;
+  width: min(290px, calc(100vw - 48px));
+  padding: 14px 16px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-strong);
+  background: var(--bg-raised);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+  font-size: 0.85rem;
+  text-align: left;
+}
+.hub-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-right: 28px;
+  font-size: 1rem;
+}
+.hub-card-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.hub-card-close:hover {
+  background: var(--fill-2);
+  color: var(--text);
+}
+.hub-kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0 0 14px;
+}
+.hub-kv dt {
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.hub-kv dd {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.hub-kv a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.hub-exit-link {
+  width: 100%;
+  justify-content: center;
+}
+.hub-controls {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+.hub-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 18px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 0.78rem;
+  color: var(--text-3);
+}
+.hub-caption a {
+  color: var(--text-2);
+}
+/* narrow screens: labelled bars on the same log scale */
+.hub-bar-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hub-bar-row {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hub-bar-row:hover,
+.hub-bar-row[aria-expanded='true'] {
+  background: var(--fill-1);
+}
+.hub-bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.hub-bar-sub {
+  color: var(--text-3);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+.hub-bar-track {
+  display: block;
+  height: 12px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+}
+.hub-bar-track.is-empty {
+  background: transparent;
+  border: 1px dashed rgba(245, 245, 245, 0.45);
+}
+.hub-bar {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+.hub-bar.is-dashed {
+  border-style: dashed;
+}
+.hub-bar-detail {
+  padding: 4px 8px 14px;
+  font-size: 0.85rem;
+}
+.hub-legend-html {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+  font-size: 0.78rem;
+}
