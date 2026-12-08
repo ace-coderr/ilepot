@@ -250,6 +250,9 @@ function Footer() {
               <li>
                 <Ext href={REPO_URL}>Source code</Ext>
               </li>
+              <li>
+                <Ext href={`${REPO_URL}/blob/main/docs/mcp.md`}>MCP server</Ext>
+              </li>
             </ul>
           </div>
         </div>

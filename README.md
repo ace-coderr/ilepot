@@ -24,6 +24,7 @@ Entry for **Long Tail (Superteam Earn × CoinGecko API)**, Trading & Financial M
 | Planner interface (`src/app`, `src/pages`, `src/components`, `src/visuals`, `src/lib`) | Built, tested, audited ([docs/audit.md](docs/audit.md) §7) |
 | Solana layer (`src/solana`, `src/lib/verify.ts`, `src/lib/pot.ts`): Wallet Standard connect, verified balances, devnet pots, Solana Pay, on-chain verification, live exit quotes | Built, unit-tested, browser-tested, audited ([docs/audit.md](docs/audit.md) §9). Devnet funding only; mainnet is read-only and mainnet funding is off |
 | Devnet end-to-end proof (`npm run devnet:e2e`) | Passed on 7 Dec 2026: seven real devnet transactions, each accepted or rejected as expected ([docs/devnet-proof.md](docs/devnet-proof.md)) |
+| MCP server (`mcp/`): six read-only tools that run the same engine and verifier for AI agents, over stdio, keyless | Built, tested in CI ([docs/mcp.md](docs/mcp.md), [docs/audit.md](docs/audit.md) §12) |
 | Browser checks (`npm run check:ui`): both motion tiers, keyboard focus, AA contrast, console, 404s, overflow, wallet paths, and the exit hub (detail cards, hidden table, six widths, numbers traced to a changed snapshot) | Run in CI on every push ([docs/audit.md](docs/audit.md) §10, §11) |
 
 ## Setup
@@ -72,6 +73,7 @@ and it never ships to the browser: the site is static and reads only pre-built J
 | `npm run scan:secrets -- dist` | Fails if any tracked file or the built bundle contains a CoinGecko-key-like token, a Solana private key or a keyed RPC URL |
 | `npm run devnet:e2e` | Sends real devnet instalments (correct and deliberately wrong) with throwaway in-memory keys, verifies them from the chain and writes `docs/devnet-proof.md` (written only by a successful run) |
 | `npm run check:ui` | Browser checks on the built site with a local Chrome (see [docs/audit.md](docs/audit.md) §10); `npx tsx scripts/ui-check.ts shots <dir>` saves screenshots of every page at six widths and four states; `npx tsx scripts/ui-check.ts hub` runs the hub checks alone |
+| `npm run mcp:build`, `npm run mcp:start`, `npm run mcp:test` | Build the MCP server to `mcp/dist/server.js`, start it on stdio, run its tool, parity and protocol tests ([docs/mcp.md](docs/mcp.md)) |
 | `npm run size` | First-download size of the landing page from `dist/` |
 | `npm run icons` | Regenerates the favicon set and the social card in `public/` from the pot mark (needs a local Chrome) |
 | `npm run typecheck`, `npm test`, `npm run build` | The usual |
@@ -89,15 +91,17 @@ src/lib/      pure logic: formatting, bills, scenarios, derived stats, Solana he
 src/solana/   the lazy Solana chunk: RPC, transaction builder, SPL instructions, Wallet Standard, Jupiter quote
 src/styles/   design tokens, styles, self-hosted fonts
 scripts/      Node/TypeScript: CoinGecko client, verify, snapshot, audit, secret scan, devnet e2e
+mcp/          the MCP server: tools over the engine and verifier, guarded fetch, tests, fixture snapshot
 data/history/ committed NGN daily history (changes only when CoinGecko's data does)
 data/live/    prices, mints, pools: regenerated every run and deployed, not committed
-docs/         verification, audit, devnet mints and devnet proof
+docs/         verification, audit, devnet mints, devnet proof and the MCP server
 ```
 
 ### Automation
 
-* **CI** (`.github/workflows/ci.yml`, every push and PR): typecheck, tests, build, a secret scan of the repo and the
-  built bundle, and gitleaks over the full git history and the bundle, with a custom rule for `CG-…` keys.
+* **CI** (`.github/workflows/ci.yml`, every push and PR): typecheck, tests, build, the MCP server's build and tests,
+  a secret scan of the repo, the built bundle and the built MCP server, and gitleaks over the full git history, the
+  bundle and the MCP server, with a custom rule for `CG-…` keys.
 * **Snapshot and deploy** (`.github/workflows/snapshot-deploy.yml`, hourly, manual, and on push to `main`):
   snapshot → commit `data/history` only if it changed → build → scan → deploy to GitHub Pages. This is one
   workflow because pushes made with `GITHUB_TOKEN` do not trigger other workflows.
@@ -125,6 +129,22 @@ backend and no account.
 Covered vs shortfall is shown as solid vs hatched, with legends and text labels, so every chart reads in
 greyscale. Animations use Motion and switch off with the OS reduced-motion setting or the footer switch. Fonts are
 self-hosted (Inter Tight, IBM Plex Mono); a test checks both include the ₦ and é glyphs.
+
+## Use it from an AI agent
+
+The repo includes an MCP server (`mcp/`) so an AI agent can run the same analysis the site runs: the same engine,
+scenario defaults, snapshot schemas and verifier, imported rather than copied. It runs locally over stdio, reads the
+public snapshot (no key), and only reads: nothing is signed, sent or written.
+
+```sh
+npm ci
+npm run mcp:build
+```
+
+Then point any MCP client at `node /absolute/path/to/ilepot/mcp/dist/server.js`. The tools are `data_status`,
+`backtest_cover`, `solve_plan`, `exit_check`, `verify_pot` and `explain_limits`. Every result carries the CoinGecko
+attribution, the snapshot time, the engine's caveats and the line "Backtests show what would have happened, not what
+will." Setup, settings, every tool's inputs and real example outputs are in [docs/mcp.md](docs/mcp.md).
 
 ## How the CoinGecko API is used
 

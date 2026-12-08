@@ -312,6 +312,13 @@ export default function MethodPage() {
                 The API key lives only in a GitHub Actions secret. A scheduled job fetches the data hourly, validates it, and
                 publishes JSON files with this site. Your browser only downloads those files.
               </li>
+              <li>
+                AI agents can run the same analysis, on the same snapshot and engine, through a local, read-only{' '}
+                <a href={`${REPO_URL}/blob/main/docs/mcp.md`} target="_blank" rel="noreferrer">
+                  MCP server <IconExternal size={14} />
+                </a>{' '}
+                in the repo.
+              </li>
             </ul>
             <DataStatus />
           </Card>
