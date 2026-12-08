@@ -20,7 +20,7 @@ function Node({ d, index, count, angle, maxDepth }: { d: MintDepth; index: numbe
   const hasDepth = d.usdcDepthUsd > 0;
   // link weight: log-scaled USDC-side depth, 0.75–6px
   const weight = hasDepth ? 0.75 + 5.25 * (Math.log10(1 + d.usdcDepthUsd) / Math.log10(1 + maxDepth)) : 1;
-  const label = hasDepth ? formatUsd(d.usdcDepthUsd, { compact: true }) : 'no USDC pool';
+  const label = hasDepth ? formatUsd(d.usdcDepthUsd, { compact: true }) : '—';
   return (
     <g>
       <m.line
@@ -41,9 +41,9 @@ function Node({ d, index, count, angle, maxDepth }: { d: MintDepth; index: numbe
         <text textAnchor="middle" y="13" style={{ fill: '#b4b4b4', fontSize: 9.5 }}>
           {label}
         </text>
-        {d.issuerManaged && (
+        {(d.issuerManaged || !hasDepth) && (
           <text textAnchor="middle" y="46" style={{ fill: '#b4b4b4', fontSize: 9 }}>
-            issuer-managed
+            {d.issuerManaged ? 'issuer-managed' : 'no USDC pool'}
           </text>
         )}
       </m.g>
@@ -66,11 +66,12 @@ export default function ExitHub() {
 
 function HubBody({ width }: { width: number }) {
   const { depths, loading, pools } = useSnapshot();
-  const { reduced } = useMotionPref();
+  const { soft } = useMotionPref();
   const [paused, setPaused] = useState(false);
+  const [stopped, setStopped] = useState(false);
   const angle = useMotionValue(0);
   useAnimationFrame((_, delta) => {
-    if (reduced || paused) return;
+    if (soft || paused || stopped) return; // the orbit is large travel: still in the soft tier
     angle.set(angle.get() + (delta / 1000) * ((Math.PI * 2) / 140)); // one turn every 140 s
   });
   const nodes = useMemo(() => depths.filter((d) => d.role !== 'usdc').sort((a, b) => b.usdcDepthUsd - a.usdcDepthUsd), [depths]);
@@ -131,6 +132,11 @@ function HubBody({ width }: { width: number }) {
         </text>
       </svg>
       <div className="stack" style={{ gap: 10, marginTop: 8 }}>
+        {!soft && (
+          <button type="button" className="btn btn-sm" style={{ justifySelf: 'start' }} aria-pressed={stopped} onClick={() => setStopped((v) => !v)}>
+            {stopped ? 'Resume the orbit' : 'Pause the orbit'}
+          </button>
+        )}
         <Legend
           items={[
             { kind: 'line', label: 'USDC-side depth (heavier = deeper)' },

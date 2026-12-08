@@ -29,7 +29,7 @@ export function useWidth<T extends HTMLElement>(fallback = 640) {
  */
 export function OutcomeBars({ bars, height = 220, label }: { bars: MonthBar[]; height?: number; label: string }) {
   const ids = usePatternIds();
-  const { reduced } = useMotionPref();
+  const { soft } = useMotionPref();
   const [ref, width] = useWidth<HTMLDivElement>();
   const pad = { l: 40, r: 8, t: 12, b: 26 };
   const innerW = width - pad.l - pad.r;
@@ -86,10 +86,10 @@ export function OutcomeBars({ bars, height = 220, label }: { bars: MonthBar[]; h
               fill={b.covered ? '#f5f5f5' : `url(#${ids.hatch})`}
               stroke={b.covered ? 'none' : 'rgba(245,245,245,0.55)'}
               strokeWidth={b.covered ? 0 : 0.6}
-              initial={reduced ? false : { scaleY: 0 }}
+              initial={{ scaleY: 0 }}
               whileInView={{ scaleY: 1 }}
               viewport={{ once: true }}
-              transition={{ duration: reduced ? 0 : 0.6, ease: EASE, delay: reduced ? 0 : Math.min(0.6, i * 0.006) }}
+              transition={{ duration: soft ? 0.4 : 0.6, ease: EASE, delay: Math.min(soft ? 0.3 : 0.6, i * (soft ? 0.003 : 0.006)) }}
               style={{ originY: 1, transformBox: 'fill-box' }}
             >
               <title>{`${formatMonth(b.start)} start: ${b.ratio.toFixed(2)}× the bill, ${b.covered ? 'covered' : 'shortfall'}${b.preFloat ? ' (pre-float)' : ''}`}</title>
@@ -144,7 +144,7 @@ export function PriceLine({
   showSingleSource: boolean;
 }) {
   const ids = usePatternIds();
-  const { reduced } = useMotionPref();
+  const { soft } = useMotionPref();
   const [ref, width] = useWidth<HTMLDivElement>();
   const pts = useMemo(() => downsample(series, Math.min(400, Math.max(60, Math.floor(width / 2)))), [series, width]);
   if (pts.length < 2) return <p className="muted">Not enough points to draw.</p>;
@@ -225,9 +225,9 @@ export function PriceLine({
           stroke="#f5f5f5"
           strokeWidth="1.6"
           strokeLinejoin="round"
-          initial={reduced ? false : { pathLength: 0 }}
+          initial={{ pathLength: 0 }}
           animate={{ pathLength: 1 }}
-          transition={{ duration: reduced ? 0 : 1.6, ease: EASE }}
+          transition={{ duration: soft ? 1 : 1.6, ease: EASE }}
         />
       </svg>
     </div>
@@ -245,7 +245,7 @@ export function HBars({
   format: (n: number) => string;
 }) {
   const ids = usePatternIds();
-  const { reduced } = useMotionPref();
+  const { soft } = useMotionPref();
   const max = Math.max(1, ...rows.map((r) => r.value ?? 0));
   return (
     <div role="img" aria-label={`${label}. ${rows.map((r) => `${r.label}: ${r.value === null ? 'not available' : format(r.value)}`).join('; ')}.`}>
@@ -259,25 +259,18 @@ export function HBars({
               <span className="small">{r.label}</span>
               <span className="num small">{r.value === null ? 'n/a' : format(r.value)}</span>
             </div>
-            <svg width="100%" height="14" preserveAspectRatio="none" viewBox="0 0 100 14">
-              <rect x="0" y="0" width="100" height="14" rx="3" fill="rgba(255,255,255,0.04)" />
+            {/* HTML, not a stretched SVG: radii and hatching keep their shape at any width */}
+            <div className="hbar-track">
               {r.value !== null && (
-                <m.rect
-                  x="0"
-                  y="0"
-                  height="14"
-                  rx="3"
-                  fill={r.kind === 'solid' ? '#f5f5f5' : `url(#${ids.hatch})`}
-                  stroke={r.kind === 'solid' ? 'none' : '#f5f5f5'}
-                  strokeWidth="0.4"
-                  vectorEffect="non-scaling-stroke"
-                  initial={reduced ? false : { width: 0 }}
-                  whileInView={{ width: Math.max(0.8, (r.value / max) * 100) }}
+                <m.div
+                  className={`hbar hbar-${r.kind}`}
+                  initial={{ width: '0%' }}
+                  whileInView={{ width: `${Math.max(0.6, (r.value / max) * 100)}%` }}
                   viewport={{ once: true }}
-                  transition={{ duration: reduced ? 0 : 0.8, ease: EASE, delay: reduced ? 0 : i * 0.08 }}
+                  transition={{ duration: soft ? 0.5 : 0.8, ease: EASE, delay: i * (soft ? 0.04 : 0.08) }}
                 />
               )}
-            </svg>
+            </div>
             {r.note && <span className="tiny faint">{r.note}</span>}
           </div>
         ))}

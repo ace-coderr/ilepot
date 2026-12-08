@@ -92,9 +92,15 @@
   align-items: flex-start;
   font-size: 0.9rem;
 }
+/* soft motion tier: the dialog fades in without travelling */
 @media (prefers-reduced-motion: reduce) {
   .modal-in {
-    animation: none;
+    animation-name: modal-fade;
+  }
+}
+@keyframes modal-fade {
+  from {
+    opacity: 0;
   }
 }
 .card-title.wrap {

@@ -6,11 +6,11 @@ import { PatternDefs, usePatternIds } from './chart-kit';
 /**
  * Cover-rate gauge: a 240° arc. The covered share is a solid white arc; the
  * rest is a hatched track (shortfall). The value is also printed as text.
- * Sweeps from 0 to the value; instant when motion is reduced.
+ * Sweeps from 0 to the value (a shorter sweep in the soft motion tier).
  */
 export function Gauge({ value, label, sublabel, size = 260 }: { value: number; label: string; sublabel?: string; size?: number }) {
   const ids = usePatternIds();
-  const { reduced } = useMotionPref();
+  const { soft } = useMotionPref();
   const v = Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
   const cx = 100;
   const cy = 100;
@@ -45,9 +45,9 @@ export function Gauge({ value, label, sublabel, size = 260 }: { value: number; l
         stroke="#f5f5f5"
         strokeWidth="16"
         strokeLinecap="butt"
-        initial={reduced ? false : { pathLength: 0 }}
+        initial={{ pathLength: 0 }}
         animate={{ pathLength: v }}
-        transition={{ duration: reduced ? 0 : 1.4, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: soft ? 0.9 : 1.4, ease: [0.22, 1, 0.36, 1] }}
         style={v === 0 ? { opacity: 0 } : undefined}
       />
       {ticks.map((t) => {
