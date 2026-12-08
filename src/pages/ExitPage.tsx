@@ -139,7 +139,7 @@ export default function ExitPage() {
         </Card>
 
         <Notice>
-          <strong>Estimated slippage, not a quote.</strong> {EXIT_DEPTH_LABEL}
+          <strong>How slippage is estimated.</strong> {EXIT_DEPTH_LABEL}
         </Notice>
 
         <Card as="section" className="card-pad stack" aria-labelledby="live-title" style={{ gap: 12 }}>
@@ -201,10 +201,10 @@ export default function ExitPage() {
                       {rows.map(({ d, est }) => (
                         <tr key={d.mint}>
                           <th scope="row">{d.symbol}</th>
-                          <td className="num">{d.usdcDepthUsd > 0 ? formatUsd(d.usdcDepthUsd) : 'none'}</td>
+                          <td className="num nowrap">{d.usdcDepthUsd > 0 ? formatUsd(d.usdcDepthUsd) : 'none'}</td>
                           <td className="num faint">{formatUsd(d.headlineUsd, { compact: true })}</td>
-                          <td className="num">{est ? (est.noDepth ? 'cannot sell' : `≈ ${formatPct(est.priceImpact, 2)}`) : '—'}</td>
-                          <td className="num">{est && !est.noDepth ? `≈ ${formatUsd(est.expectedOutUsd)}` : '—'}</td>
+                          <td className="num nowrap">{est ? (est.noDepth ? 'cannot sell' : `≈ ${formatPct(est.priceImpact, 2)}`) : '—'}</td>
+                          <td className="num nowrap">{est && !est.noDepth ? `≈ ${formatUsd(est.expectedOutUsd)}` : '—'}</td>
                           <td className="num small">
                             {(() => {
                               const q = liveNow?.byMint[d.mint];
@@ -218,7 +218,7 @@ export default function ExitPage() {
                               );
                             })()}
                           </td>
-                          <td className="num">{est && !est.noDepth && effRate ? `≈ ${formatNgn(est.expectedOutUsd * effRate)}` : '—'}</td>
+                          <td className="num nowrap">{est && !est.noDepth && effRate ? `≈ ${formatNgn(est.expectedOutUsd * effRate)}` : '—'}</td>
                           <td className="small">
                             {est?.includesConcentrated && <span className="tag tag-dashed">CLMM</span>}{' '}
                             {d.issuerManaged && (

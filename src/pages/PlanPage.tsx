@@ -143,16 +143,13 @@ export default function PlanPage() {
         {FEATURES.wallet && <HoldLine />}
         {FEATURES.wallet && (
           <p className="small muted" style={{ margin: 0 }}>
-            USDC and SOL plans can be saved as a pot and funded on devnet (test funds, no value). Gold stays plannable; gold funding is
-            mainnet-only and not enabled.
+            USDC and SOL plans can be saved as a pot and funded on devnet (test funds, no value). Gold can be planned but not funded:
+            the gold tokens exist only on mainnet, where funding is off.
           </p>
         )}
       </header>
 
       <div className="stack" style={{ gap: 24 }}>
-        <div className="row" style={{ justifyContent: 'flex-end' }}>
-          <Switch label={`Include single-source NGN data (before ${formatDate(SINGLE_SOURCE_BEFORE)})`} checked={singleSource} onChange={setSingleSource} />
-        </div>
 
         <Reveal>
           <Card as="section" className="card-pad stack" aria-labelledby="compare-title">
@@ -162,6 +159,7 @@ export default function PlanPage() {
               </h2>
               <span className="tag">engine output</span>
             </div>
+            <Switch label={`Include single-source NGN data (before ${formatDate(SINGLE_SOURCE_BEFORE)})`} checked={singleSource} onChange={setSingleSource} />
             {snap.loading ? (
               <p className="loading">Loading NGN history…</p>
             ) : (

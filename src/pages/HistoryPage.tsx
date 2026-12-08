@@ -77,8 +77,8 @@ export default function HistoryPage() {
         <h1 className="h1">How would this plan have done?</h1>
         <p className="lede">
           The engine replays the plan from every daily start date in CoinGecko’s NGN history and checks each one against the
-          bill. {active.isExample ? 'Starting from the example bill. ' : `Starting from your bill, ${active.label}. `}
-          Change anything below.
+          bill. {active.isExample ? 'It starts from the example bill; ' : `It starts from your bill, “${active.label}”; `}
+          change anything below.
         </p>
         {activeNote && <Notice kind="warn">{activeNote}</Notice>}
       </header>
@@ -173,7 +173,7 @@ export default function HistoryPage() {
                 </Card>
               </Reveal>
               <Reveal delay={0.06}>
-                <Card className="card-pad stack" style={{ height: '100%' }}>
+                <Card className="card-pad stack top" style={{ height: '100%' }}>
                   <div className="card-title">
                     <h2 className="h3" style={{ margin: 0 }}>
                       Outcome statistics

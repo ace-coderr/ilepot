@@ -18,6 +18,8 @@ export interface Snapshot {
   errors: string[];
   /** When the live snapshot was generated (falls back to the newest history file). */
   generatedAt: string | null;
+  /** Loads every snapshot file again (after a network error or timeout). */
+  retry: () => void;
 }
 
 const empty: Snapshot = {
@@ -31,6 +33,7 @@ const empty: Snapshot = {
   series: {},
   errors: [],
   generatedAt: null,
+  retry: () => {},
 };
 
 const Ctx = createContext<Snapshot>(empty);
@@ -45,9 +48,12 @@ function settle<T>(p: Promise<T>, label: string, errors: string[]): Promise<T | 
 }
 
 export function DataProvider({ children }: { children: ReactNode }) {
-  const [snap, setSnap] = useState<Snapshot>(empty);
+  const [attempt, setAttempt] = useState(0);
+  const retry = useMemo(() => () => setAttempt((a) => a + 1), []);
+  const [snap, setSnap] = useState<Snapshot>({ ...empty, retry });
   useEffect(() => {
     let cancelled = false;
+    if (attempt > 0) setSnap((s) => ({ ...s, loading: true }));
     const errors: string[] = [];
     void Promise.all([
       settle(loadManifest(BASE), 'Snapshot manifest', errors),
@@ -81,12 +87,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
         series,
         errors,
         generatedAt: manifest?.generatedAt ?? newestHistory ?? null,
+        retry,
       });
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt, retry]);
   return <Ctx.Provider value={snap}>{children}</Ctx.Provider>;
 }
 

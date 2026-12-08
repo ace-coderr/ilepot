@@ -64,7 +64,8 @@ export default function ExampleDashboard() {
           <span>
             <IconExit size={18} />
           </span>
-          <span style={{ marginTop: 'auto' }}>
+          <span className="dash-rail-sep" />
+          <span>
             <IconBook size={18} />
           </span>
         </div>
@@ -115,7 +116,7 @@ export default function ExampleDashboard() {
                 )}
               </div>
             </div>
-            <div className="stack" style={{ gap: 16 }}>
+            <div className="stack" style={{ gap: 16, gridTemplateRows: 'auto 1fr' }}>
               <div className="panel">
                 <div className="card-title">
                   <h3 className="h3">Plan summary</h3>
@@ -143,7 +144,7 @@ export default function ExampleDashboard() {
                 )}
               </div>
               {bars.length > 0 && (
-                <div className="panel">
+                <div className="panel" style={{ display: 'grid', alignContent: 'center' }}>
                   <OutcomeBars bars={bars} height={170} label={`Example bill outcomes for ${ASSETS[asset].label}, end value as a multiple of the bill, by start month`} />
                   <div style={{ marginTop: 10 }}>
                     <Legend

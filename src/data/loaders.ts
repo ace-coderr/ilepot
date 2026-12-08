@@ -24,9 +24,11 @@ export class SnapshotLoadError extends Error {
 async function loadJson<S extends z.ZodTypeAny>(baseUrl: string, file: string, schema: S): Promise<z.infer<S>> {
   let res: Response;
   try {
-    res = await fetch(`${baseUrl}data/${file}`, { cache: 'no-cache' });
+    // A hung request must end in an error the page can show, never an endless "Loading".
+    res = await fetch(`${baseUrl}data/${file}`, { cache: 'no-cache', signal: AbortSignal.timeout(20_000) });
   } catch (e) {
-    throw new SnapshotLoadError(file, `network error (${(e as Error).message})`);
+    const err = e as Error;
+    throw new SnapshotLoadError(file, err.name === 'TimeoutError' ? 'timed out after 20 s' : `network error (${err.message})`);
   }
   if (!res.ok) throw new SnapshotLoadError(file, `HTTP ${res.status}`);
   const parsed = schema.safeParse(await res.json());

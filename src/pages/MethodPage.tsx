@@ -390,9 +390,9 @@ export default function MethodPage() {
               <li>
                 <a href={COINGECKO_URL} target="_blank" rel="noreferrer">
                   CoinGecko API <IconExternal size={14} />
-                </a>
-                : NGN daily history, current prices, the USD→NGN rate, coin platform addresses, and onchain pool reserves on
-                Solana.
+                </a>{' '}
+                supplies the NGN daily history, current prices, the USD→NGN rate, coin platform addresses, and onchain pool
+                reserves on Solana.
               </li>
               <li>
                 The API key lives only in a GitHub Actions secret. A scheduled job fetches the data hourly, validates it, and
