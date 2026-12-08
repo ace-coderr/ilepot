@@ -34,8 +34,8 @@ export function parseInline(src: string): Inline[] {
     else if (m[2] !== undefined) out.push({ type: 'strong', children: parseInline(m[2]) });
     else if (m[3] !== undefined) {
       const href = m[4]!;
-      // Only absolute https links and in-repo relative paths become links.
-      if (/^https:\/\//.test(href)) out.push({ type: 'link', href, children: parseInline(m[3]) });
+      // Only absolute https links and the app's own routes (#/exit) become links; other relative paths become text.
+      if (/^https:\/\//.test(href) || /^#\/[\w/-]*$/.test(href)) out.push({ type: 'link', href, children: parseInline(m[3]) });
       else out.push(...parseInline(m[3]));
     } else if (m[5] !== undefined) out.push({ type: 'em', children: parseInline(m[5]) });
     rest = rest.slice(m.index + m[0].length);

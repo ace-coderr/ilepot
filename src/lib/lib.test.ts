@@ -267,6 +267,8 @@ describe('markdown', () => {
     expect(para.children.some((n) => n.type === 'link' && n.href === 'docs/x.md')).toBe(false); // relative links become text
     expect(sectionsByH2(blocks).map((s) => s.title)).toEqual(['a. Section']);
     expect(parseInline('<script>x</script>')).toEqual([{ type: 'text', value: '<script>x</script>' }]);
+    expect(parseInline('the [Exit](#/exit) page')[1]).toEqual({ type: 'link', href: '#/exit', children: [{ type: 'text', value: 'Exit' }] });
+    expect(parseInline('[x](javascript:alert(1))').some((n) => n.type === 'link')).toBe(false);
   });
   it('parses the real verification report', () => {
     const md = readFileSync(join(process.cwd(), 'docs', 'verification.md'), 'utf8');

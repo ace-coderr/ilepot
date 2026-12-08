@@ -6,11 +6,10 @@ import { COINGECKO_URL, REPO_URL } from '../app/features';
 import { Card, Reveal } from '../app/motion';
 import { ChartFoot } from '../components/chart-kit';
 import { IconExternal } from '../components/Icons';
-import { NAIRA_FLOAT_DATE } from '../engine';
-import { continuousStart, historyYears, historyYearsRange } from '../lib/derive';
+import { continuousStart, historyYears } from '../lib/derive';
 import { formatAge, formatDate, formatNgn, formatUsd, formatYears } from '../lib/format';
-import { parseMarkdown, sectionsByH2, type Block, type Inline } from '../lib/markdown';
-import { DEFAULT_HISTORY_START, SINGLE_SOURCE_BEFORE } from '../lib/scenario';
+import { parseInline, parseMarkdown, sectionsByH2, type Block, type Inline } from '../lib/markdown';
+import { historySpanText, methodSections, type MethodSection } from '../lib/method-text';
 
 function Inlines({ nodes }: { nodes: readonly Inline[] }) {
   return (
@@ -38,6 +37,12 @@ function Inlines({ nodes }: { nodes: readonly Inline[] }) {
               </em>
             );
           case 'link':
+            if (n.href.startsWith('#/'))
+              return (
+                <Link key={i} to={n.href.slice(1)}>
+                  <Inlines nodes={n.children} />
+                </Link>
+              );
             return (
               <a key={i} href={n.href} target="_blank" rel="noreferrer">
                 <Inlines nodes={n.children} />
@@ -105,6 +110,37 @@ function Blocks({ blocks }: { blocks: readonly Block[] }) {
         );
       })}
     </>
+  );
+}
+
+/** One section of the shared method text (lib/method-text.ts), the same words the MCP server's explain_limits returns. */
+function MethodCard({ section }: { section: MethodSection }) {
+  return (
+    <Reveal>
+      <Card as="section" className="card-pad" aria-labelledby={section.id}>
+        <h2 id={section.id} className="h2">
+          {section.title}
+        </h2>
+        {section.blocks.map((b, i) => {
+          if (b.kind === 'p')
+            return (
+              <p key={i}>
+                <Inlines nodes={parseInline(b.items[0]!)} />
+              </p>
+            );
+          const List = b.kind;
+          return (
+            <List key={i}>
+              {b.items.map((it, j) => (
+                <li key={j}>
+                  <Inlines nodes={parseInline(it)} />
+                </li>
+              ))}
+            </List>
+          );
+        })}
+      </Card>
+    </Reveal>
   );
 }
 
@@ -223,9 +259,9 @@ function DataStatus() {
 
 export default function MethodPage() {
   const snap = useSnapshot();
-  const range = historyYearsRange(Object.values(snap.history));
-  const span = range ? (formatYears(range.min) === formatYears(range.max) ? `${formatYears(range.max)} years` : `${formatYears(range.min)} to ${formatYears(range.max)} years`) : 'A few years';
+  const span = historySpanText(Object.values(snap.history));
   const verification = useMemo(() => sectionsByH2(parseMarkdown(verificationMd)), []);
+  const sections = useMemo(() => methodSections({ span }), [span]);
   const generatedLine = useMemo(() => verificationMd.split('\n').find((l) => l.startsWith('Generated ')) ?? '', []);
   const toc = [
     ['how', 'How the backtest works'],
@@ -255,131 +291,9 @@ export default function MethodPage() {
       </header>
 
       <div className="stack prose" style={{ gap: 28 }}>
-        <Reveal>
-          <Card as="section" className="card-pad" aria-labelledby="how">
-            <h2 id="how" className="h2">
-              How the backtest works
-            </h2>
-            <ol>
-              <li>
-                Each asset’s price comes from CoinGecko’s daily NGN closes at 00:00 UTC (<code>market_chart/range</code>,{' '}
-                <code>vs_currency=ngn</code>).
-              </li>
-              <li>
-                For every start date in the history (one per day), the plan buys the asset with the monthly naira amount on the
-                start date and every month after, for the number of months in the plan. A price is taken from the latest close on
-                or before each date, and never older than a few days.
-              </li>
-              <li>
-                On the due date the holdings are valued in naira at that day’s close and compared with the bill, grown by the
-                yearly increase you set.
-              </li>
-              <li>
-                <strong>Cover rate</strong> is the share of start dates whose end value reached the bill. The <strong>worst
-                shortfall</strong>, the <strong>10th percentile</strong> and <strong>median</strong> end values describe the spread.
-              </li>
-              <li>
-                Neighbouring start dates share almost all their prices, so their results are not independent.{' '}
-                <strong>Independent years</strong> counts the calendar span of history the windows actually cover, merged across
-                data gaps; <strong>independent windows</strong> is how many non-overlapping plans fit in it.
-              </li>
-              <li>
-                Windows starting before the naira float on {formatDate(NAIRA_FLOAT_DATE)} are summarised separately (the
-                regime flag), because the official rate then was managed and far from the market rate.
-              </li>
-              <li>
-                By default start dates begin on {formatDate(DEFAULT_HISTORY_START)}. NGN data before{' '}
-                {formatDate(SINGLE_SOURCE_BEFORE)} exists in only one CoinGecko endpoint, so it is opt-in and marked
-                single-source.
-              </li>
-            </ol>
-          </Card>
-        </Reveal>
-
-        <Reveal>
-          <Card as="section" className="card-pad" aria-labelledby="plan">
-            <h2 id="plan" className="h2">
-              How the plan is solved
-            </h2>
-            <p>
-              Because the end value of a monthly plan scales linearly with the monthly amount, the engine computes, once per start
-              date, what ₦1 a month would grow to. It then bisects for the smallest whole-naira monthly amount at which at least
-              90% of start dates cover the bill. Naira cash is exact: the target divided by the number of months.
-            </p>
-            <p>
-              Gold is backtested with a price proxy. Only PAXG and XAUT have long NGN histories on CoinGecko, so XAUt0 uses XAUT’s
-              history and every other Solana gold mint uses PAXG’s. The token actually held can trade away from its proxy.
-            </p>
-          </Card>
-        </Reveal>
-
-        <Reveal>
-          <Card as="section" className="card-pad" aria-labelledby="exit">
-            <h2 id="exit" className="h2">
-              How exit depth is estimated
-            </h2>
-            <p>
-              Solana mints are taken only from CoinGecko’s platform data and cross-checked with CoinGecko’s onchain (GeckoTerminal)
-              token records, because many unrelated Solana tokens reuse gold symbols. For each verified mint, IléPot reads its
-              pools and keeps only the USDC side of pools paired with USDC: that is all a seller can be paid from.
-            </p>
-            <p>
-              Slippage is estimated by treating the summed USDC-side reserves as one constant-product pool. It is labelled as an
-              estimate everywhere. Concentrated-liquidity (CLMM) pools are flagged, since the model is rougher for them. Depth
-              held almost entirely by one provider, such as DGLD’s, is flagged as issuer-managed.
-            </p>
-          </Card>
-        </Reveal>
-
-        <Reveal>
-          <Card as="section" className="card-pad" aria-labelledby="funding">
-            <h2 id="funding" className="h2">
-              How funding is verified
-            </h2>
-            <p>
-              A pot is a saved USDC or SOL plan, an address it is paid into, and a random reference key made in your browser. There is
-              no backend and no custom Solana program. Funding runs on <strong>devnet, with test funds that have no value</strong>;
-              mainnet is read-only in this build (balances and exit checks), and mainnet funding is switched off.
-            </p>
-            <ol>
-              <li>
-                <strong>Commitment.</strong> When you save a plan as a pot, IléPot writes the plan as canonical JSON (bill, due date,
-                asset, mint, monthly amount, the token amount per instalment, the schedule, the engine version and the snapshot time)
-                and takes its sha-256 hash. The Pot page shows the hash and recomputes it from the stored plan.
-              </li>
-              <li>
-                <strong>Each instalment is one transaction:</strong> a transfer of the instalment amount to the pot address, with the
-                pot’s reference key attached as a read-only account, plus a memo <code>ilepot:v1:&lt;first 16 hex of the hash&gt;:&lt;n&gt;</code>.
-                You can sign it with a browser wallet, or pay a Solana Pay request (link or QR) that carries the same reference and
-                memo.
-              </li>
-              <li>
-                <strong>Progress comes from the chain only.</strong> IléPot asks a public RPC for every signature that touched the
-                reference key, fetches each transaction, and counts it only if all of these hold: it is on the pot’s cluster (checked
-                by genesis hash), it succeeded, it pays the right mint (or SOL) to the pot address, the amount is at least the
-                instalment, its memo carries this plan’s hash prefix, the reference key is present, and the signature has not been
-                counted already. Anything else is listed as not counted, with the reason. Underpayments are shown with the exact
-                shortfall, never rounded away.
-              </li>
-              <li>
-                <strong>Balances</strong> are read by mint address only: SOL plus the verified mints from the snapshot on mainnet, and
-                Circle’s devnet USDC on devnet, across both token programs. A token that copies a symbol is never counted.
-              </li>
-            </ol>
-            <p>
-              <strong>What the memo proves, and what it doesn’t.</strong> The memo and hash prove which plan a payment was made
-              against: anyone can recompute the hash from the plan and match it to the memo on-chain. They do not prove custody. The
-              pot address belongs to whoever holds its key, who can move the funds at any time; when the pot is your own wallet, an
-              instalment is a transfer to yourself and the funds are not set apart (IléPot marks these as self-transfers). Anyone
-              can also send a payment that mentions your reference; the checks above decide whether it counts.
-            </p>
-            <p>
-              A Solana Pay link carries no network. Set your wallet app to devnet before scanning a devnet request. Transactions
-              signed in a browser wallet are built on a devnet blockhash and sent through IléPot’s devnet RPC, so they cannot land on
-              mainnet.
-            </p>
-          </Card>
-        </Reveal>
+        {sections.slice(0, 4).map((sec) => (
+          <MethodCard key={sec.id} section={sec} />
+        ))}
 
         <Reveal>
           <Card as="section" className="card-pad" aria-labelledby="data">
@@ -431,50 +345,7 @@ export default function MethodPage() {
           </Card>
         </Reveal>
 
-        <Reveal>
-          <Card as="section" className="card-pad" aria-labelledby="limits">
-            <h2 id="limits" className="h2">
-              Known limits
-            </h2>
-            <ul>
-              <li>
-                <strong>Short history.</strong> {span} of NGN data (this snapshot) hold only a few independent outcomes for a
-                multi-year plan. A high cover rate on few independent windows is weak evidence.
-              </li>
-              <li>
-                <strong>No costs.</strong> Fees, spreads, slippage on each monthly buy, taxes and interest on naira savings are not
-                modelled.
-              </li>
-              <li>
-                <strong>One rate.</strong> All naira values use CoinGecko’s conversion. What you receive when cashing out can
-                differ; the <Link to="/exit">Exit</Link> page lets you set your own rate.
-              </li>
-              <li>
-                <strong>Gold proxy.</strong> Gold is priced by PAXG or XAUT history, not by the Solana token you would hold.
-              </li>
-              <li>
-                <strong>Depth is a snapshot.</strong> Pool reserves change by the minute. The slippage figure is an estimate, not a
-                quote, and pools can be emptied before your due date.
-              </li>
-              <li>
-                <strong>Issuer relationships are inferred.</strong> “Issuer-managed” is IléPot’s reading of how concentrated the
-                depth is; it was not confirmed with the issuer.
-              </li>
-              <li>
-                <strong>Daily closes.</strong> Prices are 00:00 UTC closes; intraday moves are not seen.
-              </li>
-              <li>
-                <strong>Not advice.</strong> IléPot shows what history says. It does not know your situation and does not hold
-                funds.
-              </li>
-              <li>
-                <strong>Pots are local and on devnet.</strong> A pot’s plan and reference key live in this browser; clearing site
-                data loses the reference (payments stay on-chain). Devnet tokens have no value, the public RPCs can rate-limit or be
-                unreachable, and the plan commitment proves the agreed plan, not custody.
-              </li>
-            </ul>
-          </Card>
-        </Reveal>
+        <MethodCard section={sections[4]!} />
       </div>
     </div>
   );
