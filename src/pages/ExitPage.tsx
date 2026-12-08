@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { jupiterQuote, JUPITER_QUOTE_URL } from '../solana/jupiter';
+import { jupiterQuote, sellAmountBaseUnits, JUPITER_QUOTE_URL } from '../solana/jupiter';
 import { formatUnits } from '../lib/solana-core';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useSnapshot } from '../app/data';
@@ -67,7 +67,7 @@ export default function ExitPage() {
         byMint[d.mint] = { ok: false, error: 'no price or decimals in the snapshot' };
         continue;
       }
-      const amount = BigInt(Math.floor((potUsd / usd) * 10 ** m.decimals));
+      const amount = sellAmountBaseUnits(potUsd, usd, m.decimals);
       try {
         const q = await jupiterQuote(d.mint, usdcMint, amount);
         byMint[d.mint] = { ok: true, outUsd: Number(formatUnits(q.outAmount, 6)), impact: q.priceImpact, route: q.routeLabels.join(' → ') };

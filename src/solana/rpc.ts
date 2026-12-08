@@ -1,4 +1,4 @@
-import { Connection, PublicKey, type ParsedTransactionWithMeta } from '@solana/web3.js';
+import { Connection, PublicKey, type ConnectionConfig, type ParsedTransactionWithMeta } from '@solana/web3.js';
 import { CLUSTERS, rpcUrlFor, type ClusterId } from '../lib/solana-core';
 import { verifyContributions, type ObservedTx, type PotSpec, type Verification } from '../lib/verify';
 import { normalizeParsedTx, type ParsedTxLike } from './normalize';
@@ -7,10 +7,18 @@ import { TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from './token';
 /** Public RPC overrides from the build environment. Keyed URLs are refused by rpcUrlFor. */
 const OVERRIDES: Record<ClusterId, string | undefined> = { devnet: undefined, mainnet: undefined };
 const conns = new Map<ClusterId, Connection>();
+/** Fetch used for RPC calls when set (the MCP server passes one with a host allowlist, a timeout and a size cap). */
+let rpcFetch: typeof fetch | undefined;
 
 /** Set public RPC overrides (the app passes VITE_SOLANA_RPC_*). Keyed URLs are ignored by rpcUrlFor. */
 export function configureRpc(o: Partial<Record<ClusterId, string | undefined>>): void {
   Object.assign(OVERRIDES, o);
+  conns.clear();
+}
+
+/** Sets the fetch the RPC connections use (undefined: web3.js's default, the global fetch). */
+export function configureRpcFetch(f: typeof fetch | undefined): void {
+  rpcFetch = f;
   conns.clear();
 }
 
@@ -20,7 +28,11 @@ export function rpcEndpoint(cluster: ClusterId): string {
 export function connectionFor(cluster: ClusterId): Connection {
   let c = conns.get(cluster);
   if (!c) {
-    c = new Connection(rpcEndpoint(cluster), { commitment: 'confirmed', disableRetryOnRateLimit: true });
+    c = new Connection(rpcEndpoint(cluster), {
+      commitment: 'confirmed',
+      disableRetryOnRateLimit: true,
+      ...(rpcFetch ? { fetch: rpcFetch as unknown as ConnectionConfig['fetch'] } : {}),
+    });
     conns.set(cluster, c);
   }
   return c;
@@ -92,12 +104,17 @@ export async function withRateLimitRetry<T>(call: () => Promise<T>, waits: reado
 /** The verifier's result, plus the transactions it read (so callers never need to fetch them again). */
 export type PotVerification = Verification & { checked: number; notFound: string[]; observed: ObservedTx[] };
 
-export async function verifyPot(spec: PotSpec): Promise<PotVerification> {
+export async function verifyPot(spec: PotSpec, opts: { maxTransactions?: number } = {}): Promise<PotVerification> {
   const conn = connectionFor(spec.cluster);
   const genesis = await checkCluster(spec.cluster);
   const sigs = await withRateLimitRetry(() =>
     withTimeout(conn.getSignaturesForAddress(new PublicKey(spec.reference), { limit: 1000 }, 'confirmed'), 20_000),
   );
+  // A caller can bound the one-at-a-time reads (the MCP server does: a busy address passed as a reference would
+  // otherwise mean a thousand sequential RPC calls).
+  if (opts.maxTransactions !== undefined && sigs.length > opts.maxTransactions) {
+    throw new Error(`The reference key has ${sigs.length >= 1000 ? 'at least 1000' : sigs.length} transactions, more than the ${opts.maxTransactions} this check reads one at a time. A pot's reference is touched only by its own instalments.`);
+  }
   const observed: ObservedTx[] = [];
   const notFound: string[] = [];
   for (const { signature } of sigs) {
