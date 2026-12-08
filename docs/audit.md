@@ -551,6 +551,13 @@ client also say that symbols and ids in results are third-party data.
 * `npm run scan:secrets -- dist mcp/dist`: 204 files, nothing found. CI now runs the same scan and `gitleaks dir` over
   `mcp/dist`, beside `gitleaks git` over the full history and `gitleaks dir dist`; gitleaks is not installed on the
   local machine, so its result is the CI run for this push.
+* The first push of this work failed the secret scan in CI (and so the deploy, which runs the same scan): the
+  recorded devnet fixture holds transaction signatures, and the scanner flagged every bare 86–88 character base58
+  string as a possible secret key. (The local scan had passed because the fixture was not yet tracked.) The rule is
+  now exact rather than exempting the file: a base58 run is flagged when it decodes to a 32-byte ed25519 seed
+  followed by its own public key, which every Solana secret key is and no signature is
+  (`scripts/lib/secret-key.ts`, tested with a fresh in-memory keypair, a key inside a URL path, a real signature and
+  random bytes). The old explorer-link exemption is gone, so a key in a URL path is now caught too.
 
 ### 12.5 The website is unchanged
 
@@ -585,3 +592,4 @@ then passed twice.
 | The sanitiser dropped tabs and newlines (control characters) and glued words together | Whitespace becomes a space before control and format characters are removed |
 | The data-quality caveat repeated its own prefix | One sentence per caveat |
 | Snapshot timeout 15 s, stricter than the site | 20 s, the site's |
+| The secret scanner took recorded transaction signatures for keys | It checks the seed and public key relation that defines a Solana secret key |
