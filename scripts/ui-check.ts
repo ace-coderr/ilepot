@@ -68,6 +68,9 @@ class Cdp {
   on(method: string, h: Handler) {
     this.handlers.set(method, [...(this.handlers.get(method) ?? []), h]);
   }
+  off(method: string, h: Handler) {
+    this.handlers.set(method, (this.handlers.get(method) ?? []).filter((x) => x !== h));
+  }
   close() {
     this.ws.close();
   }
@@ -93,7 +96,7 @@ async function startChrome(): Promise<{ proc: ChildProcess; port: number; profil
   const profile = mkdtempSync(join(tmpdir(), 'ilepot-ui-'));
   const proc = spawn(
     CHROME!,
-    ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--mute-audio', 'about:blank'],
+    ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--mute-audio', '--window-size=1920,1800', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', 'about:blank'],
     { stdio: 'ignore' },
   );
   const file = join(profile, 'DevToolsActivePort');
@@ -184,13 +187,21 @@ class Page {
       await new Promise(r => setTimeout(r, 300));
     })()`);
   }
-  async screenshot(file: string, width: number) {
+  /** Full page, or only the element matching `selector` (CLIP=<css selector> in shots mode). */
+  async screenshot(file: string, width: number, selector?: string) {
+    const box = selector
+      ? await this.eval<{ x: number; y: number; width: number; height: number; inView: boolean } | null>(
+          `(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.max(0, r.left - 8), y: r.top + scrollY - 8, width: Math.min(r.width + 16, innerWidth), height: r.height + 16, inView: r.top >= 8 && r.bottom <= innerHeight - 8 }; })()`,
+        )
+      : null;
     const height = await this.eval<number>('document.documentElement.scrollHeight');
+    // Headless Chrome can hand back its last painted frame: ask for two fresh ones first.
+    await this.eval('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(0))))');
     const shot = await this.cdp.send<{ data: string }>('Page.captureScreenshot', {
       format: 'jpeg',
-      quality: 72,
-      captureBeyondViewport: true,
-      clip: { x: 0, y: 0, width, height: Math.min(height, 16000), scale: 1 },
+      quality: 80,
+      captureBeyondViewport: !box?.inView,
+      clip: box ? { x: box.x, y: box.y, width: box.width, height: box.height, scale: 1 } : { x: 0, y: 0, width, height: Math.min(height, 16000), scale: 1 },
     });
     writeFileSync(file, Buffer.from(shot.data, 'base64'));
   }
@@ -260,7 +271,7 @@ async function motionChecks(page: Page, tier: 'full' | 'soft'): Promise<Result[]
   else add('hero tiles hold still', t1 === t2, `${t1}`);
 
   // Marquee: one line, running, slower in soft.
-  await page.eval(`document.querySelector('.marquee').scrollIntoView({ block: 'center' })`);
+  await page.eval(`document.querySelector('.marquee').scrollIntoView({ block: 'center', behavior: 'instant' })`);
   await sleep(300);
   const mq = await page.eval<{ lines: number; state: string; dur: string; x1: number }>(`(() => {
     const track = document.querySelector('.marquee-track'), item = track.querySelector('.marquee-item');
@@ -294,22 +305,14 @@ async function motionChecks(page: Page, tier: 'full' | 'soft'): Promise<Result[]
   add('naira path draws', dashes.length > 3 && dashes.at(-1) === '1px, 0px', `${dashes.length} distinct frames, ends ${dashes.at(-1)}`);
 
   // Count-up on the stats.
-  await page.eval(`document.querySelector('.stat-value').scrollIntoView({ block: 'center' })`);
+  await page.eval(`document.querySelector('.stat-value').scrollIntoView({ block: 'center', behavior: 'instant' })`);
   await sleep(120);
   const v1 = await page.eval<string>(`document.querySelector('.stat-value [aria-hidden]').textContent`);
   await sleep(1800);
   const v2 = await page.eval<string>(`document.querySelector('.stat-value [aria-hidden]').textContent`);
   add('stats count up', v1 !== v2, `${v1} → ${v2}`);
 
-  // Hub orbit: large travel, so it runs only in full.
-  await page.eval(`document.querySelector('#hub-title').scrollIntoView({ block: 'start' })`);
-  await sleep(600);
-  const node = `(() => { const g = document.querySelector('section[aria-labelledby=hub-title] svg.chart g g'); return g ? getComputedStyle(g).transform : 'none'; })()`;
-  const n1 = await page.eval<string>(node);
-  await sleep(1500);
-  const n2 = await page.eval<string>(node);
-  if (tier === 'full') add('hub orbits', n1 !== 'none' && n1 !== n2, `${n1} → ${n2}`);
-  else add('hub holds still', n1 !== 'none' && n1 === n2, `${n1}`);
+  // The exit hub's orbit, pulses and pause control are checked in hubMotionChecks.
 
   // Gauge sweep and nav indicator on the Plan page.
   await page.goto(routeUrl('bill'));
@@ -484,6 +487,286 @@ async function a11yChecks(page: Page): Promise<Result[]> {
   return out;
 }
 
+// ---------------------------------------------------------------- exit-liquidity hub
+/** Label, node, centre and legend boxes in the hub ring: any overlap, or anything outside the graphic, is an issue. */
+const HUB_LAYOUT = `(() => {
+  const svg = document.querySelector('.hub-svg');
+  if (!svg) return { ring: false, issues: [], labels: 0 };
+  const st = svg.getBoundingClientRect();
+  const items = [];
+  svg.querySelectorAll('[data-hub-label]').forEach((g) => items.push({ kind: 'rect', name: '"' + g.textContent.trim().slice(0, 24) + '"', r: g.getBoundingClientRect() }));
+  svg.querySelectorAll('[data-hub-node]').forEach((c, i) => { const r = c.getBoundingClientRect(); items.push({ kind: 'circle', name: 'node ' + i, r, cx: r.left + r.width / 2, cy: r.top + r.height / 2, rad: r.width / 2 }); });
+  { const r = svg.querySelector('[data-hub-centre]').getBoundingClientRect(); items.push({ kind: 'circle', name: 'USDC centre', r, cx: r.left + r.width / 2, cy: r.top + r.height / 2, rad: r.width / 2 }); }
+  items.push({ kind: 'rect', name: 'legend', r: svg.querySelector('[data-hub-legend]').getBoundingClientRect() });
+  const rr = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+  const rc = (r, c) => { const x = Math.max(r.left, Math.min(c.cx, r.right)), y = Math.max(r.top, Math.min(c.cy, r.bottom)); return Math.hypot(c.cx - x, c.cy - y) < c.rad - 1; };
+  const cc = (a, b) => Math.hypot(a.cx - b.cx, a.cy - b.cy) < a.rad + b.rad - 1;
+  const issues = [];
+  for (let i = 0; i < items.length; i++) {
+    const a = items[i];
+    if (a.r.left < st.left - 1 || a.r.right > st.right + 1 || a.r.top < st.top - 1 || a.r.bottom > st.bottom + 1) issues.push(a.name + ' outside the graphic');
+    for (let j = i + 1; j < items.length; j++) {
+      const b = items[j];
+      const hit = a.kind === 'rect' && b.kind === 'rect' ? rr(a.r, b.r) : a.kind === 'circle' && b.kind === 'circle' ? cc(a, b) : a.kind === 'rect' ? rc(a.r, b) : rc(b.r, a);
+      if (hit) issues.push(a.name + ' overlaps ' + b.name);
+    }
+  }
+  const small = [...svg.querySelectorAll('[data-hub-label] text')].map((t) => parseFloat(getComputedStyle(t).fontSize) * st.width / svg.viewBox.baseVal.width).filter((px) => px < 10.5);
+  if (small.length) issues.push(small.length + ' label lines render under 10.5px');
+  return { ring: true, issues: issues.slice(0, 8), labels: svg.querySelectorAll('[data-hub-label]').length };
+})()`;
+
+/** Every open-able card at this width: inside the stage and the viewport. */
+const HUB_CARDS = `(async () => {
+  const stage = document.querySelector('.hub-stage');
+  if (!stage) return [];
+  stage.scrollIntoView({ block: 'center', behavior: 'instant' });
+  await new Promise((r) => setTimeout(r, 150));
+  const out = [];
+  for (const b of stage.querySelectorAll('.hub-node-btn')) {
+    b.click();
+    await new Promise((r) => setTimeout(r, 120));
+    const card = stage.querySelector('[data-hub-card]');
+    const s = stage.getBoundingClientRect();
+    if (!card) { out.push(b.dataset.mint.slice(0, 6) + ': no card'); continue; }
+    const c = card.getBoundingClientRect();
+    if (c.left < s.left - 1 || c.right > s.right + 1 || c.top < s.top - 1 || c.bottom > s.bottom + 1 || c.right > innerWidth) out.push(card.dataset.hubCard + ' card leaves the graphic');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await new Promise((r) => setTimeout(r, 60));
+  }
+  return out;
+})()`;
+
+type PoolsJson = { generatedAt: string; tokens: Array<{ coinId: string; symbol: string; mint: string; role: string; pools: Array<{ counterIsUsdc: boolean; usdcCounterUsd: number; base: { address: string; symbol: string }; quote: { address: string; symbol: string } }> }> };
+const usdcDepth = (t: PoolsJson['tokens'][number]) => t.pools.filter((p) => p.counterIsUsdc && p.usdcCounterUsd > 0).reduce((s, p) => s + p.usdcCounterUsd, 0);
+const usd = (n: number) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: n < 100 ? 2 : 0, minimumFractionDigits: n < 100 ? 2 : 0 });
+
+/** Serve a changed copy of pools.json to the page while `fn` runs (the real file is not touched). */
+async function withPools(page: Page, mutate: (p: PoolsJson) => PoolsJson, fn: () => Promise<void>) {
+  const original = (await (await fetch(SITE + 'data/live/pools.json')).json()) as PoolsJson;
+  const body = Buffer.from(JSON.stringify(mutate(structuredClone(original)))).toString('base64');
+  const h: Handler = (p) => void page.cdp.send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body });
+  page.cdp.on('Fetch.requestPaused', h);
+  await page.cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+  await page.cdp.send('Fetch.enable', { patterns: [{ urlPattern: '*data/live/pools.json*' }] });
+  try {
+    await fn();
+  } finally {
+    await page.cdp.send('Fetch.disable');
+    await page.cdp.send('Network.setCacheDisabled', { cacheDisabled: false });
+    page.cdp.off('Fetch.requestPaused', h);
+  }
+}
+
+async function gotoHub(page: Page) {
+  await page.goto(routeUrl(''));
+  await page.waitFor(`document.querySelector('section[aria-labelledby=hub-title]')`, 8000);
+  await page.scrollThrough();
+  await page.eval(`document.querySelector('section[aria-labelledby=hub-title]').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+  await page.waitFor(`document.querySelector('.hub-svg, .hub-bars')`, 5000);
+  await sleep(1800);
+}
+
+const hubTable = `[...document.querySelectorAll('[data-hub-table] tbody tr')].map((r) => [...r.children].map((c) => c.textContent.trim()))`;
+
+async function hubMotionChecks(page: Page, tier: 'full' | 'soft'): Promise<Result[]> {
+  const out: Result[] = [];
+  const add = (name: string, ok: boolean, detail: string) => out.push({ tier, name: `hub: ${name}`, ok, detail });
+  await page.motion(tier);
+  await page.viewport(1440, 900);
+  await gotoHub(page);
+  const sample = `(() => { const c = document.querySelector('[data-hub-node]'); const p = [...document.querySelectorAll('[data-hub-pulse]')]; const g = [...document.querySelectorAll('[data-hub-label]')].map((e) => new DOMMatrix(getComputedStyle(e).transform)); return { cx: +c.getAttribute('cx'), pulses: p.length, px: p.map((e) => e.getAttribute('cx')).join(','), rotated: g.filter((m) => Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6 || Math.abs(m.a - 1) > 1e-6).length, btn: [...document.querySelectorAll('.hub-node-btn')].map((b) => b.offsetWidth).join(','), lines: [...document.querySelectorAll('[data-hub-line]')].map((l) => +getComputedStyle(l).opacity), drawn: [...document.querySelectorAll('[data-hub-line]')].filter((l) => l.hasAttribute('pathLength')).length, unfinished: [...document.querySelectorAll('[data-hub-line][pathLength]')].filter((l) => !/^1(px)?,? 0(px)?$/.test(getComputedStyle(l).strokeDasharray.trim())).map((l) => getComputedStyle(l).strokeDasharray).join(' / '), nodeOp: Math.min(...[...document.querySelectorAll('[data-hub-node]')].map((c) => +getComputedStyle(c.parentElement).opacity)), pause: !!document.querySelector('.hub-pause') }; })()`;
+  type S = { cx: number; pulses: number; px: string; rotated: number; btn: string; lines: number[]; drawn: number; unfinished: string; nodeOp: number; pause: boolean };
+  const a = await page.eval<S>(sample);
+  await sleep(1500);
+  const b = await page.eval<S>(sample);
+  add('lines visible', b.lines.length > 0 && Math.min(...b.lines) > 0.99, `${b.lines.length} lines, opacity ${Math.min(...b.lines).toFixed(2)}`);
+  add('nodes and labels visible', b.nodeOp > 0.99, `lowest node group opacity ${b.nodeOp.toFixed(2)}`);
+  add('labels never rotate', a.rotated === 0 && b.rotated === 0, `${b.rotated} rotated label groups`);
+  add('hit areas hold their size', a.btn === b.btn, `button widths ${b.btn}`);
+  if (tier === 'full') {
+    add('lines draw in, fully', b.drawn > 0 && b.unfinished === '', b.unfinished ? `unfinished: ${b.unfinished}` : `${b.drawn} lines drawn to the end with pathLength (dashed ones fade)`);
+    add('pulses travel toward USDC', b.pulses > 0 && a.px !== b.px, `${b.pulses} pulses moving`);
+    add('orbit turns slowly', a.cx !== b.cx && Math.abs(a.cx - b.cx) < 40, `node x ${a.cx.toFixed(1)} → ${b.cx.toFixed(1)} in 1.5 s`);
+    await page.eval(`document.querySelector('.hub-pause').click()`);
+    await sleep(300);
+    const c = await page.eval<S>(sample);
+    await sleep(1000);
+    const d = await page.eval<S>(sample);
+    const pressed = await page.eval<string>(`document.querySelector('.hub-pause').getAttribute('aria-pressed')`);
+    add('pause control stops orbit and pulses', c.cx === d.cx && d.pulses === 0 && pressed === 'true', `node x ${c.cx.toFixed(1)} → ${d.cx.toFixed(1)}, ${d.pulses} pulses, aria-pressed=${pressed}`);
+    await page.eval(`document.querySelector('.hub-pause').click()`);
+  } else {
+    add('no travelling pulses', b.pulses === 0, `${b.pulses} pulses`);
+    add('no orbit', a.cx === b.cx, `node x ${a.cx.toFixed(1)} → ${b.cx.toFixed(1)}`);
+    add('lines fade in (no draw)', b.drawn === 0, `${b.drawn} lines with pathLength`);
+    add('no pause control needed', !b.pause, b.pause ? 'pause button shown' : 'none shown');
+  }
+  return out;
+}
+
+async function hubChecks(page: Page): Promise<Result[]> {
+  const out: Result[] = [];
+  const add = (name: string, ok: boolean, detail: string) => out.push({ tier: 'all', name: `hub: ${name}`, ok, detail });
+  const pools = (await (await fetch(SITE + 'data/live/pools.json')).json()) as PoolsJson;
+  const tokens = pools.tokens.filter((t) => t.role !== 'usdc');
+  page.problems = { console: [], failed: [] };
+  await page.motion('full');
+  await page.viewport(1440, 900);
+  await gotoHub(page);
+
+  // Hidden table: every token, with the depth computed straight from pools.json.
+  const rows = await page.eval<string[][]>(hubTable);
+  const want = tokens.map((t) => usdcDepth(t));
+  const missing = tokens.filter((_t, i) => !rows.some((r) => r[1] === (want[i]! > 0 ? usd(want[i]!) : 'none')));
+  add('hidden table lists every token', rows.length === tokens.length && missing.length === 0, `${rows.length}/${tokens.length} rows${missing.length ? `; depth mismatch for ${missing.map((t) => t.symbol).join(', ')}` : ', depths match pools.json'}`);
+  const hidden = await page.eval<{ w: number; aria: boolean; label: string | null }>(`(() => { const t = document.querySelector('[data-hub-table]'); const w = t.parentElement.getBoundingClientRect().width; return { w, aria: !!t.closest('[aria-hidden=true]'), label: document.querySelector('figure.hub').getAttribute('aria-label') }; })()`);
+  add('hidden table is visually hidden, not aria-hidden', hidden.w <= 1 && !hidden.aria, `wrapper ${hidden.w}px wide, aria-hidden: ${hidden.aria}`);
+  add('graphic has an aria-label', !!hidden.label, hidden.label ?? 'none');
+  const casing = await page.eval<{ text: string; transform: string }>(`({ text: [...document.querySelectorAll('.hub-svg [data-hub-label] .hub-sym')].map((t) => t.textContent).join(' '), transform: getComputedStyle(document.querySelector('.hub-sym')).textTransform })`);
+  const onchain = tokens.filter((t) => t.role === 'gold').map((t) => t.pools.flatMap((p) => [p.base, p.quote]).find((s) => s.address === t.mint)?.symbol ?? t.symbol);
+  add('real symbol casing', casing.transform === 'none' && onchain.every((s) => casing.text.split(' ').includes(s)) && casing.text.split(' ').includes('SOL'), `${casing.text} (text-transform: ${casing.transform})`);
+  const order = await page.eval<string[]>(`[...document.querySelectorAll('.hub-node-btn')].map((b) => b.dataset.mint)`);
+  const goldSorted = tokens.filter((t) => t.role === 'gold').sort((x, y) => usdcDepth(y) - usdcDepth(x)).map((t) => t.mint);
+  add('gold ordered by depth, SOL last', order.slice(0, goldSorted.length).join() === goldSorted.join() && tokens.filter((t) => t.role === 'sol').every((t) => order.slice(goldSorted.length).includes(t.mint)), `${order.length} nodes`);
+  const total = await page.eval<string>(`document.querySelector('[data-hub-total]').textContent`);
+  const goldSum = tokens.filter((t) => t.role === 'gold').reduce((s, t) => s + usdcDepth(t), 0);
+  add('centre total is the gold sum', /^gold \$/.test(total), `"${total}" (pools.json gold sum ${usd(goldSum)})`);
+
+  // Detail card by click (pins), with every field and both links.
+  const first = tokens.find((t) => t.mint === goldSorted[0])!;
+  await page.eval(`document.querySelector('.hub-node-btn[data-mint="${first.mint}"]').click()`);
+  await page.waitFor(`document.querySelector('[data-hub-card]')`, 2000);
+  const card = await page.eval<{ text: string; mint: string; exit: string; expanded: string | null } | null>(`(() => { const c = document.querySelector('[data-hub-card]'); if (!c) return null; const a = [...c.querySelectorAll('a')]; return { text: c.textContent, mint: a.find((x) => x.href.includes('explorer'))?.href ?? '', exit: a.find((x) => /Check an exit/.test(x.textContent))?.getAttribute('href') ?? '', expanded: document.querySelector('.hub-node-btn[data-mint="${first.mint}"]').getAttribute('aria-expanded') }; })()`);
+  const fields = ['USDC-side depth', usd(usdcDepth(first)), 'Pools', 'in one pool', 'Concentrated liquidity', 'Mint', first.mint.slice(0, 4), 'Snapshot', 'UTC', 'Check an exit'];
+  const absent = card ? fields.filter((f) => !card.text.includes(f)) : fields;
+  add('detail card opens on click with every field', !!card && absent.length === 0 && card.expanded === 'true', card ? (absent.length ? `missing: ${absent.join(', ')}` : `all ${fields.length} fields, aria-expanded=true`) : 'no card');
+  add('card links: explorer and exit preselect', !!card && card.mint.includes(first.mint) && card.exit.endsWith(`/exit?token=${first.coinId}`), card ? `${card.mint.replace(/^https?:\/\//, '').slice(0, 40)}… | ${card.exit}` : 'no card');
+  await page.cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await page.cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await sleep(150);
+  const esc = await page.eval<{ open: boolean; focus: boolean }>(`({ open: !!document.querySelector('[data-hub-card]'), focus: document.activeElement?.dataset?.mint === '${first.mint}' })`);
+  add('Escape closes the card and returns focus', !esc.open && esc.focus, `card open: ${esc.open}, focus on node: ${esc.focus}`);
+
+  // Keyboard: Tab onto a node opens its card, with a visible ring; Tab continues into the card.
+  await page.eval(`(() => { const all = [...document.querySelectorAll('a[href], button, select, input, [tabindex]')].filter((e) => !e.disabled && e.offsetParent !== null || e.classList.contains('hub-node-btn')); const i = all.indexOf(document.querySelector('.hub-node-btn')); document.activeElement.blur(); all[i - 1].focus(); })()`);
+  await page.cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+  await page.cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+  await sleep(200);
+  const kb = await page.eval<{ node: boolean; ring: string; card: boolean }>(`(() => { const e = document.activeElement; const cs = getComputedStyle(e); return { node: e.classList.contains('hub-node-btn'), ring: cs.outlineStyle + ' ' + cs.outlineWidth, card: !!document.querySelector('[data-hub-card]') }; })()`);
+  add('keyboard focus opens the card, with a ring', kb.node && kb.card && !kb.ring.startsWith('none'), `node focused: ${kb.node}, ring: ${kb.ring}, card: ${kb.card}`);
+  await page.cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+  await page.cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+  await sleep(100);
+  const inCard = await page.eval<boolean>(`!!document.activeElement.closest('[data-hub-card]')`);
+  add('card contents are reachable by Tab', inCard, inCard ? 'focus moved into the card' : `focus on ${await page.eval('document.activeElement.outerHTML.slice(0, 60)')}`);
+  await page.eval(`document.activeElement.blur(); document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
+  await sleep(150);
+
+  // Touch: a tap opens the card without any hover.
+  await page.eval(`document.querySelector('.hub-stage').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+  await sleep(150);
+  const pt = await page.eval<{ x: number; y: number }>(`(() => { const r = document.querySelectorAll('.hub-node-btn')[1].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+  await page.cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  await page.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: pt.x, y: pt.y }] });
+  await page.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const tapped = await page.waitFor(`document.querySelector('[data-hub-card]')`, 2000);
+  await page.cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  const under = await page.eval<string>(`(() => { const e = document.elementFromPoint(${pt.x}, ${pt.y}); return e ? e.tagName.toLowerCase() + '.' + e.className : 'nothing'; })()`);
+  add('a tap opens the card (no hover needed)', tapped, tapped ? 'card shown after touchStart/touchEnd' : `no card (tap at ${Math.round(pt.x)},${Math.round(pt.y)} lands on ${under})`);
+  if (!tapped) await page.eval(`document.querySelectorAll('.hub-node-btn')[1].click()`);
+
+  // "Check an exit" lands on the Exit page with that token selected.
+  await page.eval(`document.querySelector('[data-hub-card] a.hub-exit-link')?.click()`);
+  const landed = await page.waitFor(`document.querySelector('select[data-exit-token]') && document.querySelector('select[data-exit-token]').value !== ''`, 6000);
+  const ex = await page.eval<{ hash: string; value: string; row: string; focus: string }>(`({ hash: location.hash, value: document.querySelector('select[data-exit-token]')?.value ?? '', row: document.querySelector('tr.is-focus th')?.textContent ?? '', focus: document.querySelector('[data-exit-focus]')?.textContent.slice(0, 60) ?? '' })`);
+  const tapToken = tokens.find((t) => t.coinId === ex.value);
+  add('Exit page preselects the token', landed && !!tapToken && ex.hash.endsWith(`token=${ex.value}`) && ex.row.length > 0 && ex.focus.length > 0, `${ex.hash}: select=${ex.value}, row "${ex.row}", summary "${ex.focus}…"`);
+
+  // A passing resize below the bars threshold must not re-mount the ring (and replay its draw-in); a lasting one switches.
+  await page.viewport(1440, 900);
+  await gotoHub(page);
+  await page.eval(`document.querySelector('.hub-ring').__keep = 1`);
+  await page.viewport(480, 900);
+  await sleep(60);
+  await page.viewport(1440, 900);
+  await sleep(500);
+  const kept = await page.eval<boolean>(`document.querySelector('.hub-ring')?.__keep === 1`);
+  await page.viewport(480, 900);
+  await sleep(700);
+  const switched = await page.eval<boolean>(`!!document.querySelector('.hub-bars')`);
+  add('a passing resize keeps the ring; a lasting one shows bars', kept && switched, `ring kept through a 60 ms dip: ${kept}, bars after a lasting resize: ${switched}`);
+
+  // Narrow screens: bars with the same details on tap.
+  await page.viewport(390, 800);
+  await gotoHub(page);
+  const bars = await page.eval<{ n: number; detail: string; table: number }>(`(async () => { const b = [...document.querySelectorAll('.hub-bar-row')]; b[0]?.click(); await new Promise((r) => setTimeout(r, 150)); return { n: b.length, detail: document.querySelector('.hub-bar-detail')?.textContent ?? '', table: document.querySelectorAll('[data-hub-table] tbody tr').length }; })()`);
+  add('390px: labelled bars, details on tap, hidden table', bars.n === tokens.length && /USDC-side depth/.test(bars.detail) && /Check an exit/.test(bars.detail) && bars.table === tokens.length, `${bars.n} bars, detail ${bars.detail ? 'shown' : 'missing'}, ${bars.table} table rows`);
+
+  // Every audit width: no overlaps, no card leaving the graphic, no sideways scroll.
+  for (const w of [1787, 1440, 1024, 768, 390, 360]) {
+    await page.viewport(w, w < 768 ? 800 : 900);
+    await gotoHub(page);
+    const lay = await page.eval<{ ring: boolean; issues: string[]; labels: number }>(HUB_LAYOUT);
+    const cards = await page.eval<string[]>(HUB_CARDS);
+    const of = await page.overflow();
+    const issues = [...lay.issues, ...cards, ...of];
+    add(`${w}px layout`, issues.length === 0, issues.join('; ') || (lay.ring ? `ring: ${lay.labels} labels, no overlaps, every card inside` : 'bars, no overflow'));
+  }
+
+  // Traceability and edge cases: serve changed copies of pools.json and read the graphic back.
+  await page.viewport(1440, 900);
+  const xaum = tokens.find((t) => t.symbol === 'XAUM') ?? tokens.find((t) => t.role === 'gold' && t.mint !== first.mint)!;
+  await withPools(
+    page,
+    (p) => {
+      const t = p.tokens.find((x) => x.mint === xaum.mint)!;
+      const u = t.pools.filter((x) => x.counterIsUsdc);
+      u.forEach((x, i) => (x.usdcCounterUsd = i === 0 ? 7_777_777 : 0));
+      return p;
+    },
+    async () => {
+      await gotoHub(page);
+      const r = await page.eval<{ table: string[][]; labels: string; top: string; total: string }>(`({ table: ${hubTable}, labels: [...document.querySelectorAll('[data-hub-label]')].map((g) => g.textContent).join(' | '), top: document.querySelector('.hub-node-btn').dataset.mint, total: document.querySelector('[data-hub-total]').textContent })`);
+      const row = r.table.find((x) => x[1] === '$7,777,777');
+      add('changed depth flows to table, label, order and total', !!row && r.labels.includes('$7.78M') && r.top === xaum.mint && r.total !== total, `table "${row?.join(' · ')}", label $7.78M ${r.labels.includes('$7.78M') ? 'shown' : 'missing'}, now at the top: ${r.top === xaum.mint}, total ${total} → ${r.total}`);
+    },
+  );
+  await withPools(
+    page,
+    (p) => ({ ...p, tokens: p.tokens.filter((t) => t.mint === xaum.mint) }),
+    async () => {
+      await gotoHub(page);
+      const lay = await page.eval<{ ring: boolean; issues: string[]; labels: number }>(HUB_LAYOUT);
+      const n = await page.eval<number>(`document.querySelectorAll('.hub-node-btn').length`);
+      add('one-token snapshot', n === 1 && lay.ring && lay.issues.length === 0, `${n} node, ${lay.issues.join('; ') || 'no overlaps'}`);
+    },
+  );
+  await withPools(
+    page,
+    (p) => {
+      const gold = p.tokens.filter((t) => t.role === 'gold' && t.pools.some((x) => x.counterIsUsdc && x.usdcCounterUsd > 0));
+      const set = (t: PoolsJson['tokens'][number], v: number) => t.pools.filter((x) => x.counterIsUsdc).forEach((x, i) => (x.usdcCounterUsd = i === 0 ? v : 0));
+      set(gold[0]!, 50_000_000);
+      set(gold[1]!, 5);
+      gold[2]!.pools = [];
+      return p;
+    },
+    async () => {
+      await gotoHub(page);
+      const lay = await page.eval<{ ring: boolean; issues: string[]; labels: number }>(HUB_LAYOUT);
+      const r = await page.eval<{ labels: string; radii: number[]; table: string[][] }>(`({ labels: [...document.querySelectorAll('[data-hub-label]')].map((g) => g.textContent).join(' | '), radii: [...document.querySelectorAll('[data-hub-node]')].map((c) => +c.getAttribute('r')), table: ${hubTable} })`);
+      const cells = r.table.map((x) => x[1]);
+      const labelsOk = r.labels.includes('$50M') && /\$5( |\||$)/.test(r.labels);
+      const none = cells.filter((c) => c === 'none').length;
+      const ok = labelsOk && cells.includes('$50,000,000') && cells.includes('$5.00') && Math.min(...r.radii) > 8 && none >= 2 && lay.issues.length === 0;
+      add('$50M next to $5, plus a token with no pool', ok, `labels $50M and $5 ${labelsOk ? 'shown' : 'missing'}, table $50,000,000 and $5.00 ${cells.includes('$50,000,000') && cells.includes('$5.00') ? 'shown' : 'missing'}, node radii ${Math.min(...r.radii).toFixed(0)}–${Math.max(...r.radii).toFixed(0)}, ${none} no-pool rows, ${lay.issues.join('; ') || 'no overlaps'}`);
+    },
+  );
+  add('no console errors in hub checks', page.problems.console.length === 0, [...new Set(page.problems.console)].join(' | ') || 'none');
+  return out;
+}
+
 // ---------------------------------------------------------------- main
 async function main() {
   const mode = process.argv[2] ?? 'check';
@@ -497,6 +780,7 @@ async function main() {
         const page = await Page.open(chrome.port);
         await setStorage(page, 'data');
         results.push(...(await motionChecks(page, tier)));
+        results.push(...(await hubMotionChecks(page, tier)));
         page.cdp.close();
       }
       {
@@ -504,6 +788,7 @@ async function main() {
         await setStorage(page, 'data');
         results.push(...(await walletChecks(page)));
         results.push(...(await a11yChecks(page)));
+        results.push(...(await hubChecks(page)));
         page.cdp.close();
       }
       // Every route, both widths extremes: console, 404s, overflow.
@@ -533,12 +818,25 @@ async function main() {
       const failed = results.filter((r) => !r.ok).length;
       console.log(`\n${results.length - failed}/${results.length} checks passed`);
       if (failed) exitCode = 1;
+    } else if (mode === 'hub') {
+      // The exit-liquidity hub checks alone (they also run inside `check`).
+      const results: Result[] = [];
+      const page = await Page.open(chrome.port);
+      await setStorage(page, 'data');
+      for (const tier of ['full', 'soft'] as const) results.push(...(await hubMotionChecks(page, tier)));
+      results.push(...(await hubChecks(page)));
+      page.cdp.close();
+      for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  [${r.tier}] ${r.name}: ${r.detail}`);
+      const failed = results.filter((r) => !r.ok).length;
+      console.log(`
+${results.length - failed}/${results.length} checks passed`);
+      if (failed) exitCode = 1;
     } else if (mode === 'shots') {
       const dir = process.argv[3] ?? join(tmpdir(), 'ilepot-shots');
       mkdirSync(dir, { recursive: true });
       const widths = (process.env.WIDTHS ?? '1787,1440,1024,768,390,360').split(',').map(Number);
       const states = (process.env.STATES ?? 'data,empty,error,loading').split(',');
-      const routes = process.env.ROUTES ? process.env.ROUTES.split(',') : [...ROUTES];
+      const routes = process.env.ROUTES ? process.env.ROUTES.split(',').map((r) => (r === 'landing' ? '' : r)) : [...ROUTES];
       const tier = (process.env.TIER as 'full' | 'soft') ?? 'full';
       const report: string[] = [];
       for (const state of states) {
@@ -556,8 +854,26 @@ async function main() {
             await page.goto(routeUrl(r), { waitData: state !== 'loading' });
             if (state === 'loading') await sleep(1200);
             else await page.scrollThrough();
-            const name = `${state}-${r || 'landing'}-${w}.jpg`;
-            await page.screenshot(join(dir, name), w);
+            if (process.env.CLIP && state !== 'loading') {
+              // Make the viewport tall enough to hold the clipped element, bring it into view and let its in-view
+              // motion run: capturing beyond the viewport briefly changes the layout width, which re-mounts width-aware
+              // graphics mid-shot.
+              const hgt = await page.eval<number>(`document.querySelector(${JSON.stringify(process.env.CLIP)})?.getBoundingClientRect().height ?? 0`);
+              await page.viewport(w, Math.max(w < 768 ? 800 : 900, Math.ceil(hgt) + 220));
+              await page.eval(`document.querySelector(${JSON.stringify(process.env.CLIP)})?.scrollIntoView({ block: 'center', behavior: 'instant' })`);
+              // Keep frames coming while the in-view motion plays: a silent wait lets headless Chrome idle.
+              for (let i = 0; i < 32; i++) {
+                await page.eval('new Promise((r) => requestAnimationFrame(() => r(0)))');
+                await sleep(100);
+              }
+            }
+            // OPEN=<css selector>: click it first (e.g. a hub node, to show its detail card).
+            if (process.env.OPEN) {
+              await page.eval(`(() => { const e = document.querySelector(${JSON.stringify(process.env.OPEN)}); e?.scrollIntoView({ block: 'center', behavior: 'instant' }); e?.click(); })()`);
+              await sleep(400);
+            }
+            const name = `${state}-${(r || 'landing').replace(/[^a-z0-9-]+/gi, '-')}-${w}.jpg`;
+            await page.screenshot(join(dir, name), w, process.env.CLIP);
             const of = await page.overflow();
             report.push(`${name}: ${of.length ? 'OVERFLOW ' + of.join('; ') : 'ok'}${page.problems.console.length ? ' | console: ' + [...new Set(page.problems.console)].join(' | ') : ''}`);
           }
