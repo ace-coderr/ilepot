@@ -59,7 +59,7 @@ the deployed site.
 
 * **The snapshot**: `live/manifest.json`, `live/prices.json`, `live/mints.json`, `live/pools.json` and
   `history/{usd-coin,pax-gold,tether-gold,solana}.ngn.json`, validated with the site's own schemas
-  (`src/data/schemas.ts`). Each file has a 15 s timeout and a 4 MiB limit. The snapshot time every result carries
+  (`src/data/schemas.ts`). Each file has a 20 s timeout (the site's own) and a 4 MiB limit. The snapshot time every result carries
   is the manifest's `generatedAt`, the same time the site shows. The snapshot is cached for 10 minutes.
 * **Fixed hosts only**: the snapshot host, `api.devnet.solana.com` and `api.mainnet-beta.solana.com` (the public
   RPCs, for `verify_pot`), and `lite-api.jup.ag` (Jupiter's keyless quote API, for `exit_check` with `live_quote`).

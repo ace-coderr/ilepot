@@ -29,7 +29,8 @@ import type { MarketAsset } from '../../src/lib/scenario';
 
 /** Largest snapshot file read (the biggest today, a history file, is about 140 kB). */
 export const MAX_FILE_BYTES = 4 * 1024 * 1024;
-export const FETCH_TIMEOUT_MS = 15_000;
+/** Per file, the same as the site's loader (src/data/loaders.ts). */
+export const FETCH_TIMEOUT_MS = 20_000;
 
 /** `label` is what results show for a folder (never the full local path). */
 export type SnapshotSource = { kind: 'dir'; path: string; label: string } | { kind: 'url'; base: string };
