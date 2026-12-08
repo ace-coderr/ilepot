@@ -37,8 +37,14 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Fetch the public live snapshot (no key; the deployed site's own JSON)
+        run: npm run fetch:live
+
       - name: Build
         run: npm run build
+
+      - name: Browser checks (motion tiers, keyboard focus, contrast, console, 404s, overflow, wallet paths)
+        run: npm run check:ui
 
       - name: Secret scan (repo files + built bundle)
         run: npm run scan:secrets -- dist

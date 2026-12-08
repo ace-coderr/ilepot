@@ -19,7 +19,10 @@
     "audit:spotcheck": "tsx scripts/audit-spotcheck.ts",
     "scan:secrets": "tsx scripts/scan-secrets.ts",
     "fetch:live": "tsx scripts/fetch-live.ts",
-    "devnet:e2e": "tsx scripts/devnet-e2e.ts"
+    "devnet:e2e": "tsx scripts/devnet-e2e.ts",
+    "check:ui": "tsx scripts/ui-check.ts check",
+    "icons": "tsx scripts/build-icons.ts",
+    "size": "tsx scripts/bundle-size.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",
