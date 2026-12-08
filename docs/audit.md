@@ -549,8 +549,13 @@ client also say that symbols and ids in results are third-party data.
   fetch allowlist), plus link text from the site's modules (CoinGecko, the Solana explorer, Circle's docs), which
   the guarded fetch would refuse.
 * `npm run scan:secrets -- dist mcp/dist`: 204 files, nothing found. CI now runs the same scan and `gitleaks dir` over
-  `mcp/dist`, beside `gitleaks git` over the full history and `gitleaks dir dist`; gitleaks is not installed on the
-  local machine, so its result is the CI run for this push.
+  `mcp/dist`, beside `gitleaks git` over the full history and `gitleaks dir dist`, and now prints the file, line and
+  rule of any finding (values stay redacted). Final CI run (c1a0d89): **no leaks found** in 43 commits, in `dist`
+  and in `mcp/dist`; scanner self-test passed.
+* gitleaks' default generic rule first flagged three lines of `mcp/test/tools.test.ts` that pass a public Solana
+  address as `token:` (the VNXAU mint, and an unrelated wallet address used as an unverified mint). Public keys
+  are not secrets, and the commit is already pushed, so `.gitleaks.toml` allows exactly those two values, in that
+  file, for that rule only.
 * The first push of this work failed the secret scan in CI (and so the deploy, which runs the same scan): the
   recorded devnet fixture holds transaction signatures, and the scanner flagged every bare 86–88 character base58
   string as a possible secret key. (The local scan had passed because the fixture was not yet tracked.) The rule is
