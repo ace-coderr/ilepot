@@ -879,8 +879,11 @@ main {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   white-space: nowrap;
+}
+/* Column headings only: row headings carry token symbols, whose casing is real (XAUt0). */
+.table thead th {
+  text-transform: uppercase;
 }
 .table tbody tr:last-child > * {
   border-bottom: 0;
@@ -1268,12 +1271,6 @@ code {
 }
 
 /* ---------- misc ---------- */
-.divider {
-  height: 1px;
-  background: var(--line);
-  border: 0;
-  margin: 24px 0;
-}
 /* a data panel waiting on the snapshot: sized, labelled, pulsing; it ends in data or an error (20 s timeout) */
 .loading {
   display: grid;
@@ -1286,13 +1283,6 @@ code {
   border-radius: var(--r-md);
   background: var(--fill-1);
   animation: sk-pulse 1.6s var(--ease) infinite alternate;
-}
-.mark-hatch {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
-  flex: none;
 }
 .prose h2 {
   font-size: 1.3rem;

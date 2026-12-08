@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
 import { jupiterQuote, JUPITER_QUOTE_URL } from '../solana/jupiter';
 import { formatUnits } from '../lib/solana-core';
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useSnapshot } from '../app/data';
 import { Card, Reveal } from '../app/motion';
 import { ChartFoot, Legend, Notice } from '../components/chart-kit';
 import { HBars } from '../components/charts';
 import { NairaField, NumberField, Segmented } from '../components/fields';
 import { EXIT_DEPTH_LABEL, cashOutGap, estimateExitDepth } from '../engine';
+import { displaySymbol } from '../lib/depth-display';
 import { quoteSidePools } from '../lib/derive';
 import { formatNgn, formatPct, formatUsd } from '../lib/format';
 
@@ -19,6 +20,8 @@ type Live =
 
 export default function ExitPage() {
   const snap = useSnapshot();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [unit, setUnit] = useState<'ngn' | 'usd'>('ngn');
   const [sizeNgn, setSizeNgn] = useState<number | null>(1_200_000);
   const [sizeUsd, setSizeUsd] = useState<number | null>(1_000);
@@ -74,6 +77,17 @@ export default function ExitPage() {
     }
     setLive({ status: 'done', key, at: Date.now(), byMint });
   };
+  // ?token=<coinId> (the landing hub's "Check an exit" link) puts one mint in focus.
+  const focusId = new URLSearchParams(location.search).get('token');
+  const focus = rows.find(({ d }) => d.coinId === focusId) ?? null;
+  const setFocus = (coinId: string) => {
+    const next = new URLSearchParams(location.search);
+    if (coinId) next.set('token', coinId);
+    else next.delete('token');
+    const q = next.toString();
+    navigate({ pathname: location.pathname, search: q ? `?${q}` : '' }, { replace: true });
+  };
+
   const liveNow = live.status === 'done' && live.key === sizeKey ? live : null;
   const liveErrors = liveNow ? Object.values(liveNow.byMint).flatMap((q) => (q.ok ? [] : [q.error])) : [];
   const liveFailed = !!liveNow && liveErrors.length === Object.keys(liveNow.byMint).length;
@@ -136,6 +150,33 @@ export default function ExitPage() {
               </span>
             </div>
           </div>
+          {rows.length > 0 && (
+            <div className="grid-3" style={{ alignItems: 'start', marginTop: 18 }}>
+              <label className="field">
+                <span className="label">Token to check</span>
+                <select className="select" value={focus?.d.coinId ?? ''} onChange={(e) => setFocus(e.target.value)} data-exit-token>
+                  <option value="">All verified mints</option>
+                  {rows.map(({ d }) => (
+                    <option key={d.mint} value={d.coinId}>
+                      {displaySymbol(d)}
+                      {d.role === 'sol' ? ' (wrapped SOL)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {focus && (
+                <p className="small" style={{ gridColumn: 'span 2', margin: 0, paddingTop: 26 }} aria-live="polite" data-exit-focus>
+                  <strong>{displaySymbol(focus.d)}</strong>:{' '}
+                  {focus.d.usdcDepthUsd > 0 ? `${formatUsd(focus.d.usdcDepthUsd)} USDC-side depth in ${focus.d.usdcPools} pool${focus.d.usdcPools === 1 ? '' : 's'}. ` : 'no USDC pool in this snapshot. '}
+                  {focus.est
+                    ? focus.est.noDepth
+                      ? 'This pot cannot be sold into USDC on-chain from this snapshot.'
+                      : `Selling this pot: estimated slippage ≈ ${formatPct(focus.est.priceImpact, 2)}, about ${formatUsd(focus.est.expectedOutUsd)} out. An estimate, not a quote.`
+                    : ''}
+                </p>
+              )}
+            </div>
+          )}
         </Card>
 
         <Notice>
@@ -199,8 +240,15 @@ export default function ExitPage() {
                     </thead>
                     <tbody>
                       {rows.map(({ d, est }) => (
-                        <tr key={d.mint}>
-                          <th scope="row">{d.symbol}</th>
+                        <tr
+                          key={d.mint}
+                          className={focus?.d.mint === d.mint ? 'is-focus' : undefined}
+                          aria-current={focus?.d.mint === d.mint ? 'true' : undefined}
+                          style={focus?.d.mint === d.mint ? { background: 'var(--fill-2)', outline: '1px solid var(--line-strong)' } : undefined}
+                        >
+                          <th scope="row" style={focus?.d.mint === d.mint ? { color: 'var(--text)', boxShadow: 'inset 3px 0 0 var(--text)' } : undefined}>
+                            {displaySymbol(d)}
+                          </th>
                           <td className="num nowrap">{d.usdcDepthUsd > 0 ? formatUsd(d.usdcDepthUsd) : 'none'}</td>
                           <td className="num faint">{formatUsd(d.headlineUsd, { compact: true })}</td>
                           <td className="num nowrap">{est ? (est.noDepth ? 'cannot sell' : `≈ ${formatPct(est.priceImpact, 2)}`) : '—'}</td>
@@ -265,7 +313,7 @@ export default function ExitPage() {
                   format={(n) => `≈ ${formatPct(n, 2)}`}
                   rows={rows.map(({ d, est }) => ({
                     key: d.mint,
-                    label: d.symbol,
+                    label: displaySymbol(d),
                     value: est && !est.noDepth ? est.priceImpact : null,
                     kind: d.issuerManaged || est?.includesConcentrated ? 'hatch' : 'solid',
                     note: est?.noDepth ? 'No USDC pool: cannot be sold to USDC on-chain from this snapshot.' : undefined,
