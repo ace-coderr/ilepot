@@ -58,8 +58,8 @@ npm run mcp:test
 npm run mcp:start
 ```
 
-`mcp:start` waits for an MCP client on stdin, so on its own it prints nothing. Point a client at
-`node /absolute/path/to/ilepot/mcp/dist/server.js` instead.
+`mcp:start` prints one status line (on stderr), then waits for an MCP client on stdin. To use it, point a client at
+`node /absolute/path/to/ilepot/mcp/dist/server.js`.
 
 **Other scripts**
 
