@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { formatAge, formatDate, formatMonth, formatNgn, formatPct, formatUsd, formatYears, parseNaira, wrapWords } from './format';
 import { contributionDates, monthsUntil, planStatus, readJson, validateBill, writeJson, billSchema } from './bill';
 import { DEFAULT_HISTORY_START, downsample, monthlyBars, runScenario, solveScenario, trimSeries } from './scenario';
+import { displaySymbol, logDepthScale } from './depth-display';
 import {
   continuousStart,
   historyYears,
@@ -16,7 +17,7 @@ import {
 } from './derive';
 import { inlineText, parseInline, parseMarkdown, sectionsByH2 } from './markdown';
 import { contrastRatio, overlayWhite, parseHex } from './contrast';
-import type { PoolsFile } from '../data/schemas';
+import type { Pool, PoolsFile } from '../data/schemas';
 import type { PricePoint, WindowResult } from '../engine';
 
 describe('format', () => {
@@ -219,6 +220,25 @@ describe('derive (stats trace to snapshot data)', () => {
     expect(suggestedGold(d)?.symbol).toBe('VNXAU'); // deepest that is not issuer-managed
     expect(totalGoldUsdcDepth(d)).toBe(1400); // gold only, SOL excluded
     expect(quoteSidePools(vnx).map((p) => p.quoteSideUsd)).toEqual([300, 100]);
+  });
+
+  it('shows the on-chain symbol casing from the pool records, and SOL for wrapped SOL', () => {
+    const base = { mint: 'M', role: 'gold' as const, pools: [] };
+    const side = (address: string, symbol: string | null) => ({ address, symbol, balance: 1, liquidityUsd: 1 });
+    const pool = { base: side('M', 'XAUt0'), quote: side('U', 'USDC') } as unknown as Pool;
+    expect(displaySymbol({ ...base, symbol: 'XAUT0', pools: [pool] })).toBe('XAUt0');
+    expect(displaySymbol({ ...base, symbol: 'JPGC' })).toBe('JPGC'); // no pools: the snapshot symbol
+    expect(displaySymbol({ ...base, role: 'sol', symbol: 'WSOL' })).toBe('SOL');
+  });
+
+  it('maps depth to a log scale that keeps thousands and millions apart', () => {
+    const s = logDepthScale([6_680, 9_820_000, 0, 168_000]);
+    expect(s(6_680)).toBe(0);
+    expect(s(9_820_000)).toBe(1);
+    expect(s(168_000)).toBeCloseTo(Math.log10(168_000 / 6_680) / Math.log10(9_820_000 / 6_680), 12);
+    expect(s(0)).toBeNull(); // no USDC pool
+    expect(logDepthScale([5_000])(5_000)).toBe(1); // one token only
+    expect(logDepthScale([0, 0])(0)).toBeNull();
   });
 });
 
