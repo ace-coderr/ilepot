@@ -76,10 +76,10 @@ jobs:
           echo "Both scanners detect a CoinGecko-style key."
 
       - name: gitleaks (full git history)
-        run: gitleaks git --config .gitleaks.toml --redact --no-banner --exit-code 1 .
+        run: gitleaks git --config .gitleaks.toml --redact --verbose --no-banner --exit-code 1 .
 
       - name: gitleaks (built bundle)
-        run: gitleaks dir --config .gitleaks.toml --redact --no-banner --exit-code 1 dist
+        run: gitleaks dir --config .gitleaks.toml --redact --verbose --no-banner --exit-code 1 dist
 
       - name: gitleaks (built MCP server)
-        run: gitleaks dir --config .gitleaks.toml --redact --no-banner --exit-code 1 mcp/dist
+        run: gitleaks dir --config .gitleaks.toml --redact --verbose --no-banner --exit-code 1 mcp/dist
