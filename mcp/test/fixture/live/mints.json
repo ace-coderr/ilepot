@@ -13,7 +13,7 @@
     "note": "Mints come only from CoinGecko platform data; onchainIdMatches cross-checks GeckoTerminal’s coingecko_coin_id."
   },
   "attribution": {
-    "text": "Data by CoinGecko API",
+    "text": "Data provided by CoinGecko",
     "url": "https://www.coingecko.com/en/api"
   },
   "kind": "mints",

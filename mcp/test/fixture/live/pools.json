@@ -10,7 +10,7 @@
     "note": "usdcSellDepthUsd sums the USDC side only. reserveUsd is headline (both sides) and can be one-sided."
   },
   "attribution": {
-    "text": "Data by CoinGecko API",
+    "text": "Data provided by CoinGecko",
     "url": "https://www.coingecko.com/en/api"
   },
   "kind": "pools",

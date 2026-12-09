@@ -9,7 +9,7 @@
     ]
   },
   "attribution": {
-    "text": "Data by CoinGecko API",
+    "text": "Data provided by CoinGecko",
     "url": "https://www.coingecko.com/en/api"
   },
   "kind": "prices",

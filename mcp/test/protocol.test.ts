@@ -65,7 +65,7 @@ describe('the built server over stdio', () => {
     expect(parsed.success, parsed.success ? '' : JSON.stringify(parsed.error.issues.slice(0, 3))).toBe(true);
     expect((r.structuredContent as any).snapshot.generatedAt).toBe(FIXTURE_TIME);
     const text = r.content.map((c) => (c.type === 'text' ? c.text : '')).join('');
-    expect(text).toContain('Data by CoinGecko API');
+    expect(text).toContain('Data provided by CoinGecko');
     expect(text).toContain('Backtests show what would have happened, not what will.');
   });
 

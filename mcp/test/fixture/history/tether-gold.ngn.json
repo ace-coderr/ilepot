@@ -9,7 +9,7 @@
   "note": "One close per UTC day (the 00:00 UTC point). NGN conversion is CoinGecko’s."
  },
  "attribution": {
-  "text": "Data by CoinGecko API",
+  "text": "Data provided by CoinGecko",
   "url": "https://www.coingecko.com/en/api"
  },
  "kind": "history",

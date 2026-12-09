@@ -256,7 +256,7 @@ describe('markdown', () => {
       '|---|---|',
       '| `pax-gold` | **yes** |',
       '',
-      'Data by [CoinGecko API](https://www.coingecko.com/en/api) and [local](docs/x.md) _note_.',
+      '[Data provided by CoinGecko](https://www.coingecko.com/en/api) and [local](docs/x.md) _note_.',
     ].join('\n');
     const blocks = parseMarkdown(md);
     expect(blocks.map((b) => b.type)).toEqual(['heading', 'heading', 'list', 'table', 'paragraph']);

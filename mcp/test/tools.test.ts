@@ -13,7 +13,7 @@ import { configureRpcFetch } from '../../src/solana/rpc';
 import { loadSnapshot } from '../src/snapshot';
 import { E2E_POT, FIXTURE, FIXTURE_TIME, call, connect, editJson, fakeDevnet, fakeJupiter, fixtureCopy, makeCtx } from './helpers';
 
-const ATTR = 'Data by CoinGecko API';
+const ATTR = 'Data provided by CoinGecko';
 const LINE = 'Backtests show what would have happened, not what will.';
 
 let client: Client;

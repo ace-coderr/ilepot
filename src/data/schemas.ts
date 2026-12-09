@@ -6,7 +6,7 @@ import { z } from 'zod';
  */
 
 export const ATTRIBUTION = {
-  text: 'Data by CoinGecko API',
+  text: 'Data provided by CoinGecko',
   url: 'https://www.coingecko.com/en/api',
 } as const;
 
@@ -16,8 +16,11 @@ const positive = z.number().finite().positive();
 const nonNegative = z.number().finite().nonnegative();
 const solanaAddress = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/, 'expected a base58 Solana address');
 
+/** The wording before 9 Dec 2026. Files written then still validate until the live data is regenerated. */
+const PREVIOUS_ATTRIBUTION_TEXT = 'Data by CoinGecko API';
+
 export const attributionSchema = z.object({
-  text: z.literal(ATTRIBUTION.text),
+  text: z.union([z.literal(ATTRIBUTION.text), z.literal(PREVIOUS_ATTRIBUTION_TEXT)]),
   url: z.literal(ATTRIBUTION.url),
 });
 
