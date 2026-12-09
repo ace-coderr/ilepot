@@ -108,8 +108,9 @@ function Caption({ generatedAt }: { generatedAt: string | null }) {
     <figcaption className="hub-caption">
       <span>
         <a href={COINGECKO_URL} target="_blank" rel="noreferrer">
-          Data by CoinGecko onchain DEX data
+          Data provided by CoinGecko
         </a>
+        {` · onchain DEX pools`}
         {generatedAt ? ` · snapshot ${utcTime(generatedAt)} (${formatAge(generatedAt, Date.now())})` : ''}
       </span>
       <span>USDC side of each pool only. Depth is an estimate of what a sale could draw on, not a quote.</span>

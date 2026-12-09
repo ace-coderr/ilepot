@@ -67,7 +67,7 @@ export function ChartFoot({ note }: { note?: ReactNode }) {
     <div className="chart-foot">
       <span>
         <a href={COINGECKO_URL} target="_blank" rel="noreferrer">
-          Data by CoinGecko
+          Data provided by CoinGecko
         </a>
         {note ? <> · {note}</> : null}
       </span>

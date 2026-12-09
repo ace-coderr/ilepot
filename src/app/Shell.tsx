@@ -263,7 +263,7 @@ function Footer() {
           </p>
           <p className="footer-source">
             <a className="link" href={COINGECKO_URL} target="_blank" rel="noreferrer">
-              Data by CoinGecko API
+              Data provided by CoinGecko
             </a>
             {generatedAt ? <span> · Snapshot {formatAge(generatedAt, now)}</span> : null}
           </p>
