@@ -715,3 +715,32 @@ starts then.
 * **Scheduled runs are still far apart.** The scheduled runs of "Snapshot and deploy" started at 2026-12-07 21:57, 12-08
   07:43, 12-08 20:28 and 12-09 05:47 UTC, about 9 to 13 hours apart instead of hourly. Every one succeeded. The site
   shows the real age.
+
+### 14.4 Attribution text in the data files and the MCP output
+
+The text in every snapshot file's `attribution` field, in the MCP results and in the verification report is now
+"Data provided by CoinGecko", the same as the app. It was changed in two steps, because CI downloads the deployed
+snapshot and the schema is strict:
+
+1. b9b0f1d changed the text in the schema, the committed history files, the MCP fixtures, the MCP server and its tests,
+   the verification report generator and the docs. The schema also still accepted the previous wording, so files already
+   deployed stayed readable. The deploy then regenerated every live file with the new text.
+2. 066e7dd removed the previous wording from the schema, so the schema accepts only the new text. A manual run of
+   "Snapshot and deploy" (`workflow_dispatch`, 13:30 UTC) followed.
+
+| Check | Result |
+|---|---|
+| `git grep` for the previous wording across the repo, docs and audit included | None. Older audit lines now say "the CoinGecko attribution" instead of quoting it |
+| All 46 deployed files (35 JS, 2 CSS, 1 HTML, 8 JSON), downloaded from the live site after the manual run | The previous wording appears in none; "Data provided by CoinGecko" appears in 12 |
+| `attribution.text` in the 4 live and 4 history files on the live site | "Data provided by CoinGecko" in all 8 |
+| `x_cg`, `x-cg`, `CG-…` in the deployed files; `npm run scan:secrets` over them | None; pass |
+| `npm run typecheck`, `npm test` (121 passed), `npm run build`, `npm run mcp:build`, `npm run mcp:test` (50 passed, 1 opt-in skipped) | Pass |
+| CI and "Snapshot and deploy" on 066e7dd | Success, with gitleaks clean |
+| Live site, 8 routes, headless with no wallet: favicon, navbar, footer, linked attribution once in the footer and once per data block, no sideways scroll at 390 px, no console errors on load | 62/62 |
+| Live MCP test (deployed snapshot, devnet RPC, Jupiter): every result's footer and `attribution.text` | New wording. It failed once in a run with printing on, and I did not capture why. Six reruns, with and without printing, all passed |
+
+A local `data/live` copy written before the change fails the strict schema until `npm run fetch:live` is run again;
+`hub-geometry.test.ts` read it and failed, and passed after the refresh. CI always fetches the current data.
+
+The `docs/mcp.md` example outputs are the real outputs from 8 December with only the attribution line changed to what
+the server now prints for the same snapshot.
