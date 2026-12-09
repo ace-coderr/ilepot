@@ -3,7 +3,7 @@
 Generated 2026-12-07T10:19:57.785Z by `npm run verify:cg` against `https://pro-api.coingecko.com/api/v3`.
 The API key is read from `COINGECKO_API_KEY` and never written here.
 
-Data by [CoinGecko API](https://www.coingecko.com/en/api).
+[Data provided by CoinGecko](https://www.coingecko.com/en/api)
 
 ## a. Reachability and NGN support
 

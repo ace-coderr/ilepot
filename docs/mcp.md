@@ -76,7 +76,7 @@ the deployed site.
 Every successful result has a short readable summary (text) and a structured JSON result (`structuredContent`,
 validated against the tool's output schema). Both carry:
 
-* `Data by CoinGecko API` with its link;
+* `Data provided by CoinGecko` with its link;
 * the snapshot time and age, and the age limit;
 * every caveat that applies: the regime flag, single-source data, overlapping windows, the short history, the gold
   price proxy, issuer-managed depth, concentrated liquidity, "an estimate, not a quote", and what the memo proves;
@@ -195,7 +195,7 @@ Caveats:
 - No costs. Fees, spreads, slippage on each monthly buy, taxes and interest on naira savings are not modelled.
 - Priced with PAXG (pax-gold) NGN history, the longest gold series on CoinGecko.
 
-Data by CoinGecko API (https://www.coingecko.com/en/api) · snapshot 2026-12-08T15:15:11.539Z (2.7 h old)
+Data provided by CoinGecko (https://www.coingecko.com/en/api) · snapshot 2026-12-08T15:15:11.539Z (2.7 h old)
 Backtests show what would have happened, not what will. Crypto assets, tokenized gold and the naira can all lose value. Not financial advice.
 ```
 
@@ -232,7 +232,7 @@ Caveats:
 - Depth is a snapshot. Pool reserves change by the minute. The slippage figure is an estimate, not a quote, and pools can be emptied before your due date.
 - 97.1% of the USDC-side depth sits in one pool.
 
-Data by CoinGecko API (https://www.coingecko.com/en/api) · snapshot 2026-12-08T15:15:11.539Z (2.7 h old)
+Data provided by CoinGecko (https://www.coingecko.com/en/api) · snapshot 2026-12-08T15:15:11.539Z (2.7 h old)
 Backtests show what would have happened, not what will. Crypto assets, tokenized gold and the naira can all lose value. Not financial advice.
 ```
 
@@ -281,7 +281,7 @@ Caveats:
 - What the memo proves, and what it doesn’t. The memo and hash prove which plan a payment was made against: anyone can recompute the hash from the plan and match it to the memo on-chain. They do not prove custody. The pot address belongs to whoever holds its key, who can move the funds at any time; when the pot is your own wallet, an instalment is a transfer to yourself and the funds are not set apart (IléPot marks these as self-transfers). Anyone can also send a payment that mentions your reference; the checks above decide whether it counts.
 - Devnet tokens have no value.
 
-Data by CoinGecko API (https://www.coingecko.com/en/api) · snapshot 2026-12-08T15:15:11.539Z (2.7 h old)
+Data provided by CoinGecko (https://www.coingecko.com/en/api) · snapshot 2026-12-08T15:15:11.539Z (2.7 h old)
 Backtests show what would have happened, not what will. Crypto assets, tokenized gold and the naira can all lose value. Not financial advice.
 ```
 
@@ -295,7 +295,7 @@ MCP error -32602: Input validation error: Invalid arguments for tool backtest_co
 
 ```text
 token must be a Solana mint address or a plain symbol (letters, digits and . + _ - only, up to 12 characters).
-(snapshot 2026-12-08T15:15:11.539Z; Data by CoinGecko API)
+(snapshot 2026-12-08T15:15:11.539Z; Data provided by CoinGecko)
 ```
 
 ## Tests
