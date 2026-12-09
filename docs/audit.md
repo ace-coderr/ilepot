@@ -722,7 +722,7 @@ The text in every snapshot file's `attribution` field, in the MCP results and in
 "Data provided by CoinGecko", the same as the app. It was changed in two steps, because CI downloads the deployed
 snapshot and the schema is strict:
 
-1. b9b0f1d changed the text in the schema, the committed history files, the MCP fixtures, the MCP server and its tests,
+1. ce925d6 (with the docs in b9b0f1d) changed the text in the schema, the committed history files, the MCP fixtures, the MCP server and its tests,
    the verification report generator and the docs. The schema also still accepted the previous wording, so files already
    deployed stayed readable. The deploy then regenerated every live file with the new text.
 2. 066e7dd removed the previous wording from the schema, so the schema accepts only the new text. A manual run of
