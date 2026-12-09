@@ -98,7 +98,7 @@ Audit of the planner interface, 7 December 2026, on a production build (`vite pr
   and the gold suggestion are all computed from `data/history`, `data/live` or the engine at run time. A source
   search of pages and visuals found no stray figures; two hand-typed date labels and a "six to eight years" phrase
   were replaced with derived values.
-* "Data by CoinGecko" with data freshness is under every chart and table of CoinGecko data, and in the footer.
+* The CoinGecko attribution with data freshness is under every chart and table of CoinGecko data, and in the footer.
 * The example bill is an input, labelled "Example bill" wherever it appears. No balances, prices or results are
   invented. The Pot page tracks dates only and says that funding arrives with wallet support.
 
@@ -642,8 +642,8 @@ the app. `npm run mcp:start` answered `tools/list` with the six tools.
 
 | Check | Result |
 |---|---|
-| Every route (landing, bill, history, plan, pot, exit, method, 404) has a served favicon, the navbar and the footer with "Data by CoinGecko API" | Pass |
-| "Data by CoinGecko" next to the data on Landing, History Lab, Plan, Exit and Method | Pass |
+| Every route (landing, bill, history, plan, pot, exit, method, 404) has a served favicon, the navbar and the footer with the CoinGecko attribution | Pass |
+| The CoinGecko attribution next to the data on Landing, History Lab, Plan, Exit and Method | Pass |
 | Pot page attribution next to its snapshot-derived figures | **Failed, fixed** (8a75941): cover rate on today's snapshot and the instalment price showed only the footer attribution. They now have the standard line with the snapshot age |
 | No horizontal scroll at 390 px, every route | Pass |
 | Keyboard focus visible (first Tab: "Skip to content", 2px solid outline), every route | Pass |
@@ -704,16 +704,14 @@ starts then.
 | Live site, 8 routes, headless with no wallet: favicon served, navbar, footer | Pass |
 | Footer attribution: exactly one "Data provided by CoinGecko" link, to `https://www.coingecko.com/en/api` | Pass on every route |
 | Attribution next to the data: one per block (Landing: the dashboard and the exit hub; History Lab: 2; Plan: 2; Exit: 2; Method: 1) | Pass. The Bill and 404 pages show no data and carry the footer line only. The Pot page carries the line under saved plans and pots |
-| No "Data by CoinGecko" text, no partnership wording and no CoinGecko logo on any route | Pass |
+| No leftover older attribution wording, no partnership wording and no CoinGecko logo on any route | Pass |
 | Manual run of "Snapshot and deploy" (`gh workflow run`, event `workflow_dispatch`, 12:46 UTC) | Success in under a minute. The live site's manifest was generated at 12:46:24 UTC and the Plan page then showed "snapshot 1 min ago" in the chart line and the footer |
 | No horizontal scroll at 390 px; no console errors or failed requests on load; keyboard focus visible; soft motion tier still animates | Pass (62/62) |
 
 ### 14.3 Left as it was
 
-* **The data files and the MCP server still say "Data by CoinGecko API".** Every snapshot file has an `attribution`
-  object, and the zod schema requires exactly that text, so the deployed site's JS still contains the string, but the
-  app never shows it. The MCP server prints it in every result. Neither was in this change; changing them touches the
-  data schema, the fixtures and the MCP tests.
+* **The data files and the MCP output kept the earlier attribution wording in this change.** That was changed
+  afterwards; see 14.4.
 * **Scheduled runs are still far apart.** The scheduled runs of "Snapshot and deploy" started at 2026-12-07 21:57, 12-08
   07:43, 12-08 20:28 and 12-09 05:47 UTC, about 9 to 13 hours apart instead of hourly. Every one succeeded. The site
   shows the real age.
