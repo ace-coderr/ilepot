@@ -6,7 +6,7 @@ plan solver finds the monthly amount that would have covered the bill from 90% o
 measures how much of each token you could sell into USDC on Solana. A USDC or SOL plan becomes a **pot** that you fund
 on Solana devnet, and the site checks the funding from the chain.
 
-Data by [CoinGecko API](https://www.coingecko.com/en/api).
+[Data provided by CoinGecko](https://www.coingecko.com/en/api)
 
 **Live:** https://ace-coderr.github.io/ilepot/
 
@@ -31,17 +31,19 @@ Screenshots from the live site at 1440×900 with no wallet connected.
 
 ## Setup
 
-You need Node 24 (CI uses 24). Node 22.22 or later also works; the toolchain does not support Node 23 or 25.
+**Requires Node 22.22+ (22.x), 24.x or 26+: `^22.22.0 || ^24.0.0 || >=26.0.0`, the `engines` range in `package.json`. Node 23 and 25 are not supported.** The repo's `.nvmrc` pins Node 24, which CI uses.
 
 ```sh
 git clone https://github.com/ace-coderr/ilepot.git
 cd ilepot
+nvm use
 npm ci
 npm test
 npm run fetch:live
 npm run dev
 ```
 
+* `nvm use` switches to the Node version in `.nvmrc`. Skip it if you already run a supported Node.
 * `npm test` runs the engine, data, verifier, Solana and interface tests.
 * `npm run fetch:live` copies the deployed site's public live snapshot into `data/live`. It needs no key, and it
   validates the files against the app's own schemas. `data/history` is already committed, so backtests work without
@@ -137,12 +139,18 @@ to GitHub Pages. The browser fetches `data/live/*.json` and `data/history/*.json
 them with the same zod schemas. It makes no CoinGecko call.
 
 **Freshness.** Every snapshot file records when it was made. The footer and the line under every chart show the
-snapshot's age ("snapshot 12 min ago"), and the chart line also shows the latest NGN close. GitHub can delay scheduled
-runs, so the age can exceed an hour. The MCP server refuses a snapshot older than 48 hours.
+snapshot's age ("snapshot 12 min ago"), and the chart line also shows the latest NGN close. The MCP server refuses a
+snapshot older than 48 hours.
 
-**Attribution.** "Data by CoinGecko API" is in the footer of every page, linking to CoinGecko. "Data by CoinGecko" is
-under every chart, on the Landing dashboard, History Lab, Plan, Exit and Method pages. The exit hub says "Data by
-CoinGecko onchain DEX data". Every snapshot file has an `attribution` field, and every MCP result carries the line.
+**Refresh is best-effort.** The snapshot job is scheduled hourly, and it can also be started by hand from the Actions
+tab. GitHub may run scheduled jobs later than that, so the page always shows the real age of the snapshot it is
+serving. The NGN history is daily data, so a late refresh does not change the backtest numbers; only the current prices
+and pool depth are older.
+
+**Attribution.** "Data provided by CoinGecko", linking to [coingecko.com/en/api](https://www.coingecko.com/en/api), is in
+the footer of every page and once under each block of CoinGecko data: the Landing dashboard and exit hub, History Lab,
+Plan, Exit, Method and Pot pages. It is text only. Every snapshot file has an `attribution` field, and every MCP result
+carries a CoinGecko attribution line.
 
 ## How Solana is used
 
@@ -183,6 +191,22 @@ The proof: [docs/devnet-proof.md](docs/devnet-proof.md) records seven real devne
 builder and verifier. They are a correct instalment, an underpayment, a wrong recipient, a wrong mint, a failed
 transaction, an SPL-token instalment, and wrong-cluster and replay checks. Each was accepted or rejected as expected.
 How each CoinGecko capability was checked: [docs/verification.md](docs/verification.md).
+
+## Built during the hackathon (1 Dec onwards)
+
+The whole project was built from 1 Dec 2026 onwards. The repository's history starts with its first commit on
+7 Dec 2026. The dates below are when each part first appears in git, taken from `git log`:
+
+| Date | Part | Commits |
+|---|---|---|
+| 7 Dec | Engine and data layer: the coverage backtest, plan solver, exit depth and cash-out rate in `src/engine`, CoinGecko NGN snapshots validated with zod, CI, and the hourly snapshot and GitHub Pages deploy | "IléPot engine and data layer", then the single-call NGN history fix, gap-aware independence and spot-checks against CoinGecko's `/history` |
+| 7 Dec | Planner interface: landing, bill, history, plan, pot, exit and method pages | "monochrome planner interface" |
+| 7 Dec | Solana: wallet connect, verified balances, devnet pots, the pure verifier, live Jupiter quotes | "devnet pots with on-chain verification" |
+| 7 Dec | Devnet proof: seven real devnet transactions through the same builder and verifier | "devnet e2e" commits, then "devnet proof" |
+| 8 Dec | Polish: favicons and social card, the two motion tiers, loading states, wallet network steps, browser checks in CI | "Favicon set", "Motion: full and soft tiers", "Browser checks in CI" |
+| 8 Dec | Exit hub: the log-scaled ring with detail cards | "Exit hub", "Browser checks for the exit hub" |
+| 8 Dec | MCP server: six read-only tools, tested in CI | "MCP server", "MCP tests on a committed fixture snapshot" |
+| 7–8 Dec | Docs: the audit report and its later sections, verification report, devnet proof, MCP guide, this README, `.env.example`, LICENSE and the screenshots | "docs:" and "README" commits |
 
 ## More
 

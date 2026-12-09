@@ -15,11 +15,12 @@ zod schemas (`src/data`), and the same pure verifier (`src/lib/verify.ts`) behin
 
 ## Setup from a clean clone
 
-Node 24 (or 22.22 or later; not 23 or 25), as for the site.
+**Requires Node 22.22+ (22.x), 24.x or 26+: `^22.22.0 || ^24.0.0 || >=26.0.0`, the `engines` range in `package.json`. Node 23 and 25 are not supported.** The repo's `.nvmrc` pins Node 24, which CI uses.
 
 ```sh
 git clone https://github.com/ace-coderr/ilepot.git
 cd ilepot
+nvm use
 npm ci
 npm run mcp:build
 ```
