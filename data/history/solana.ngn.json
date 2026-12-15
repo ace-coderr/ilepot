@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-14T00:50:37.862Z",
+ "generatedAt": "2026-12-15T05:10:05.478Z",
  "source": {
   "provider": "CoinGecko API",
   "endpoints": [
@@ -16,8 +16,8 @@
  "coinId": "solana",
  "vsCurrency": "ngn",
  "earliestDate": "2020-04-10",
- "latestDate": "2026-12-14",
- "pointCount": 2440,
+ "latestDate": "2026-12-15",
+ "pointCount": 2441,
  "points": [
   [
    "2020-04-10",
@@ -9778,6 +9778,10 @@
   [
    "2026-12-14",
    79017.76379028127
+  ],
+  [
+   "2026-12-15",
+   76459.47993229998
   ]
  ]
 }
