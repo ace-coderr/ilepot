@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-25T03:08:15.370Z",
+ "generatedAt": "2026-12-26T03:01:39.980Z",
  "source": {
   "provider": "CoinGecko API",
   "endpoints": [
@@ -16,8 +16,8 @@
  "coinId": "pax-gold",
  "vsCurrency": "ngn",
  "earliestDate": "2019-09-15",
- "latestDate": "2026-12-25",
- "pointCount": 2659,
+ "latestDate": "2026-12-26",
+ "pointCount": 2660,
  "points": [
   [
    "2019-09-15",
@@ -10654,6 +10654,10 @@
   [
    "2026-12-25",
    5032227.255787193
+  ],
+  [
+   "2026-12-26",
+   5033499.54660397
   ]
  ]
 }
