@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-31T02:43:26.192Z",
+ "generatedAt": "2027-01-01T00:37:09.332Z",
  "source": {
   "provider": "CoinGecko API",
   "endpoints": [
@@ -16,8 +16,8 @@
  "coinId": "usd-coin",
  "vsCurrency": "ngn",
  "earliestDate": "2018-10-04",
- "latestDate": "2026-12-31",
- "pointCount": 3011,
+ "latestDate": "2027-01-01",
+ "pointCount": 3012,
  "points": [
   [
    "2018-10-04",
@@ -12062,6 +12062,10 @@
   [
    "2026-12-31",
    1393.3209388803255
+  ],
+  [
+   "2027-01-01",
+   1390.0033512618895
   ]
  ]
 }
