@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2027-01-01T00:37:09.332Z",
+ "generatedAt": "2027-01-02T06:17:34.146Z",
  "source": {
   "provider": "CoinGecko API",
   "endpoints": [
@@ -16,8 +16,8 @@
  "coinId": "tether-gold",
  "vsCurrency": "ngn",
  "earliestDate": "2020-01-25",
- "latestDate": "2027-01-01",
- "pointCount": 2534,
+ "latestDate": "2027-01-02",
+ "pointCount": 2535,
  "points": [
   [
    "2020-01-25",
@@ -10154,6 +10154,10 @@
   [
    "2027-01-01",
    4955544.28516354
+  ],
+  [
+   "2027-01-02",
+   4949114.760329225
   ]
  ]
 }
